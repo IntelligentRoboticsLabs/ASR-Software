@@ -48,8 +48,7 @@ private:
   std::tuple<float, float> get_detected_angles(
     const cv::Point2d & center, std::shared_ptr<image_geometry::PinholeCameraModel> model);
   void publish_detection(
-    const sensor_msgs::msg::Image::ConstSharedPtr & image, const cv::Point2d & point,
-    const cv::Rect & bbx);
+    const sensor_msgs::msg::Image::ConstSharedPtr & image, const cv::Rect & bbx);
 
   int h_ {0}, s_ {0}, v_ {0};
   int H_ {180}, S_ {255}, V_ {255};

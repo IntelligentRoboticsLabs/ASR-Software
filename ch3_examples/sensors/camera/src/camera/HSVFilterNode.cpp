@@ -122,8 +122,7 @@ HSVFilterNode::get_detected_angles(
 
 void
 HSVFilterNode::publish_detection(
-  const sensor_msgs::msg::Image::ConstSharedPtr & image, const cv::Point2d & point,
-  const cv::Rect & bbx)
+  const sensor_msgs::msg::Image::ConstSharedPtr & image, const cv::Rect & bbx)
 {
   if (detection_pub_->get_subscription_count() > 0) {
     vision_msgs::msg::Detection2D detection_msg;
@@ -176,7 +175,7 @@ HSVFilterNode::image_callback(const sensor_msgs::msg::Image::ConstSharedPtr & im
   RCLCPP_INFO(
     get_logger(), "Center at pos = (%lf, %lf) angle = [%f, %f]", point.x, point.y, yaw, pitch);
 
-  publish_detection(image, point, bbx);
+  publish_detection(image, bbx);
 }
 
 }  // namespace camera
