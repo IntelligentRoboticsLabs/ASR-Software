@@ -1,222 +1,82 @@
-# Mission-Task Integration Example
+# mission_task_example
 
-Este paquete demuestra la integración entre **FSM (Finite State Machine)** para coordinación de misión y **Behavior Trees** para implementación de tareas, ilustrando la arquitectura Misión-Tarea-Capacidad.
-
-## Concepto Arquitectónico
-
-El ejemplo implementa la separación clara entre:
-- **Misión (FSM)**: Coordina el flujo de alto nivel entre tareas
-- **Tareas (BT)**: Implementan comportamientos específicos con lógica jerárquica
-- **Ejecutor Genérico**: Abstrae la ejecución de BTs mediante una interfaz reutilizable
+Ejemplo de la arquitectura Misión-Tarea-Capacidad: una **máquina de estados (FSM)** coordina
+la misión y cada **tarea** es un *lifecycle node* que ejecuta un **behavior tree** definido
+en XML.
 
 ## Componentes
 
-### 1. BTTaskExecutor (Ejecutor Genérico de Tareas BT)
+| Clase | Fichero | Papel |
+| --- | --- | --- |
+| `TaskLifecycleNode` | `task_lifecycle_node.hpp/.cpp` | Base de las tareas: implementa los callbacks del ciclo de vida (`on_configure`, `on_activate`, `on_deactivate`, `on_cleanup`, `on_shutdown`) y un timer que llama a `do_task_work()` mientras el nodo está activo (patrón *template method*). |
+| `BTTaskNode` | `bt_task_node.hpp/.cpp` | Tarea genérica que ejecuta el BT cuyo XML recibe en el parámetro `bt_xml_file`. Carga el árbol la primera vez (`createTreeFromFile`) y le da un `tickOnce()` en cada ciclo. |
+| `MissionExecutor` | `mission_executor.hpp/.cpp` | FSM de la misión. Crea su propio timer a 10 Hz que llama a `update()`; al entrar en el estado de una tarea la configura y la activa, y cuando termina la desactiva y la limpia. Publica el estado en `/mission_state`. |
+| `main` | `mission_fsm_example.cpp` | Crea el nodo `mission_fsm_node`, las tres tareas (`task_a_node`, `task_b_node`, `task_c_node`, cada una con su XML de `config/`) y el `MissionExecutor`, y los ejecuta en un `MultiThreadedExecutor`. |
 
-Clase reutilizable que:
-- Carga un Behavior Tree desde un archivo XML
-- Proporciona interfaz `tick()` para ejecutar el árbol
-- Gestiona inicialización, reset y estado
-- Permite múltiples instancias para diferentes tareas
+## Máquina de estados de la misión
 
-**Ventaja clave**: Una única implementación sirve para todas las tareas. Solo se necesitan diferentes archivos XML.
+- `IDLE` → `TASK_A` tras 3 s.
+- `TASK_A` → `TASK_B` si la tarea A termina con éxito; → `TASK_C` (recuperación) si falla.
+- `TASK_B` → `COMPLETED` si termina con éxito; → `TASK_A` si falla (reintento).
+- `TASK_C` → `COMPLETED` siempre.
+- En `COMPLETED`, tras 0,5 s, el `MissionExecutor` detiene su timer: la misión no se repite
+  (el proceso sigue en marcha hasta Ctrl-C).
 
-### 2. Mission FSM
+Cada tarea pasa por `unconfigured → inactive → active` al empezar y vuelve a
+`inactive → unconfigured` al terminar, de modo que puede ejecutarse de nuevo (por ejemplo,
+`TASK_A` tras un fallo de `TASK_B`).
 
-Máquina de estados finitos con 5 estados:
+## Tareas (behavior trees)
 
-```
-IDLE → TASK_A → TASK_B → COMPLETED → IDLE (ciclo)
-          ↓        ↓
-        TASK_C → COMPLETED
-```
+Los XML de `config/` usan solo nodos predefinidos de BehaviorTree.CPP 4 (`Sequence`,
+`Fallback`, `SetBlackboard`, `AlwaysSuccess`), que no hace falta registrar:
 
-**Transiciones**:
-- `TASK_A → TASK_B`: Si Task A retorna SUCCESS
-- `TASK_A → TASK_C`: Si Task A retorna FAILURE (recuperación)
-- `TASK_B → COMPLETED`: Si Task B retorna SUCCESS
-- `TASK_B → TASK_A`: Si Task B retorna FAILURE (reintentar)
-- `TASK_C → COMPLETED`: Siempre (tarea de recuperación)
-- `COMPLETED → IDLE`: Después de 5 segundos
-- `IDLE → TASK_A`: Después de 3 segundos (reiniciar misión)
+- `task_a.xml`: secuencia que registra su progreso en el blackboard. Siempre tiene éxito.
+- `task_b.xml`: secuencia con un `Fallback` (acción principal y alternativa). Siempre tiene éxito.
+- `task_c.xml`: tarea de recuperación. Siempre tiene éxito.
 
-### 3. Tareas BT (Archivos XML)
+Para probar la recuperación, cambia el último nodo de `task_a.xml` por `<AlwaysFailure />`:
+la misión pasará por `TASK_C`.
 
-Tres tareas simples implementadas como Behavior Trees usando nodos built-in:
-
-- **task_a.xml**: Secuencia que usa `SetBlackboard` para registrar progreso (simula procesamiento de datos). Siempre tiene éxito.
-- **task_b.xml**: Incluye lógica de fallback con nodos `AlwaysSuccess` (simula intentar acción primaria con alternativa). Siempre tiene éxito.
-- **task_c.xml**: Tarea de recuperación que simula procedimiento de reset. Siempre tiene éxito.
-
-**Nota sobre implementación**: Los XMLs usan nodos built-in de BehaviorTree.CPP (`SetBlackboard`, `AlwaysSuccess`, `Fallback`, `Sequence`) que no requieren registro adicional. En un sistema real, estos se reemplazarían con nodos personalizados que implementen funcionalidad específica del dominio.
-
-## Estructura del Paquete
-
-```
-mission_task_example/
-├── include/mission_task_example/
-│   └── bt_task_executor.hpp          # Header del ejecutor genérico
-├── src/
-│   ├── bt_task_executor.cpp          # Implementación del ejecutor
-│   └── mission_fsm_example.cpp       # FSM principal
-├── config/
-│   ├── task_a.xml                    # Definición BT de Task A
-│   ├── task_b.xml                    # Definición BT de Task B
-│   └── task_c.xml                    # Definición BT de Task C
-├── launch/
-│   └── mission_task_example.launch.py
-├── CMakeLists.txt
-├── package.xml
-└── README.md
-```
-
-## Compilación
+## Compilar y ejecutar
 
 ```bash
 cd ~/asr_ws
-colcon build --packages-select mission_task_example
+colcon build --symlink-install --packages-select mission_task_example
 source install/setup.bash
-```
-
-## Ejecución
-
-### Ejecutar el ejemplo completo
-
-```bash
 ros2 launch mission_task_example mission_task_example.launch.py
 ```
 
-### Ejecutar con nivel de log detallado
+Con `log_level:=debug` se ven más detalles.
+
+## Observar el sistema
 
 ```bash
-ros2 launch mission_task_example mission_task_example.launch.py log_level:=debug
+ros2 topic echo /mission_state                 # estado de la FSM
+ros2 lifecycle nodes                           # nodos con ciclo de vida
+ros2 lifecycle get /task_a_node                # estado de una tarea
+ros2 topic echo /task_a_node/transition_event  # transiciones de una tarea
 ```
 
-### Monitorizar el estado de la misión
-
-En otra terminal:
-
-```bash
-ros2 topic echo /mission_state
-```
-
-## Salida Esperada
-
-El sistema ejecutará ciclos completos de la misión. Verás logs como:
+## Salida esperada (resumida)
 
 ```
-[INFO] [mission_fsm_node]: Initializing Mission FSM Node
-[INFO] [mission_fsm_node]: Successfully initialized BT task: task_a
-[INFO] [mission_fsm_node]: Successfully initialized BT task: task_b
-[INFO] [mission_fsm_node]: Successfully initialized BT task: task_c
-[INFO] [mission_fsm_node]: FSM Transition: IDLE -> TASK_A
-[INFO] [mission_fsm_node]: Mission FSM Node ready
-[INFO] [mission_fsm_node]: Task 'task_a' status: SUCCESS
-[INFO] [mission_fsm_node]: Task A completed successfully
-[INFO] [mission_fsm_node]: Reset BT task: task_a
-[INFO] [mission_fsm_node]: FSM Transition: TASK_A -> TASK_B
-[INFO] [mission_fsm_node]: Task B completed successfully
-[INFO] [mission_fsm_node]: Reset BT task: task_b
-[INFO] [mission_fsm_node]: FSM Transition: TASK_B -> COMPLETED
-[INFO] [mission_fsm_node]: Restarting mission...
-[INFO] [mission_fsm_node]: FSM Transition: COMPLETED -> IDLE
+[mission_fsm_node]: FSM Transition: IDLE -> TASK_A
+[task_a_node]: [task_a_node] Configuring...
+[task_a_node]: [task_a_node] Successfully activated
+[task_a_node]: [task_a_node] BT completed successfully
+[mission_fsm_node]: Task A completed successfully
+[task_a_node]: [task_a_node] Successfully cleaned up
+[mission_fsm_node]: FSM Transition: TASK_A -> TASK_B
+...
+[mission_fsm_node]: FSM Transition: TASK_B -> COMPLETED
+[mission_fsm_node]: Mission completed. Shutting down...
 ```
 
-El ciclo completo se repite indefinidamente:
-- IDLE (3 segundos) → TASK_A (instantáneo) → TASK_B (instantáneo) → COMPLETED (5 segundos) → IDLE...
+## Ejercicios propuestos
 
-## Modificar el Comportamiento
-
-### Cambiar las transiciones de la FSM
-
-Edita `src/mission_fsm_example.cpp` en los métodos `handleTask*State()` para modificar las condiciones de transición.
-
-### Hacer que Task A falle para probar la recuperación
-
-Modifica `config/task_a.xml` cambiando el último nodo:
-
-```xml
-<AlwaysFailure />  <!-- En lugar de AlwaysSuccess -->
-```
-
-Recompila y ejecuta. Verás:
-```
-[INFO] [mission_fsm_node]: FSM Transition: IDLE -> TASK_A
-[WARN] [mission_fsm_node]: Task A failed, going to recovery task C
-[INFO] [mission_fsm_node]: FSM Transition: TASK_A -> TASK_C
-[INFO] [mission_fsm_node]: Task C completed (recovery task), mission completed
-[INFO] [mission_fsm_node]: FSM Transition: TASK_C -> COMPLETED
-```
-
-### Implementar nodos BT personalizados
-
-Para tareas más realistas, crea nodos personalizados. Ejemplo de un nodo de log simple:
-
-```cpp
-// En include/mission_task_example/log_action.hpp
-class LogAction : public BT::SyncActionNode {
-public:
-  LogAction(const std::string& name, const BT::NodeConfiguration& config,
-            rclcpp::Node::SharedPtr node)
-    : BT::SyncActionNode(name, config), node_(node) {}
-  
-  static BT::PortsList providedPorts() {
-    return { BT::InputPort<std::string>("message") };
-  }
-  
-  BT::NodeStatus tick() override {
-    std::string msg;
-    getInput("message", msg);
-    RCLCPP_INFO(node_->get_logger(), "%s", msg.c_str());
-    return BT::NodeStatus::SUCCESS;
-  }
-
-private:
-  rclcpp::Node::SharedPtr node_;
-};
-```
-
-Regístralo en el factory dentro de `BTTaskExecutor::initialize()` y úsalo en los XMLs:
-
-```xml
-<LogAction message="Task A: Starting execution" />
-```
-
-## Puntos Clave de Diseño
-
-1. **Separación de Responsabilidades**: 
-   - FSM decide QUÉ hacer y CUÁNDO
-   - BT decide CÓMO hacer cada tarea
-
-2. **Reutilización**: 
-   - Un solo ejecutor sirve para todas las tareas
-   - Solo se necesitan diferentes XMLs
-
-3. **Extensibilidad**: 
-   - Añadir tareas = añadir XML + instancia del ejecutor
-   - No requiere recompilar para cambiar lógica de tareas
-
-4. **Observabilidad**: 
-   - Estado de misión publicado en topic
-   - Logs detallados de transiciones y ejecución
-
-## Relación con la Teoría
-
-Este ejemplo ilustra:
-- **Capítulo 7**: FSM como arquitectura de decisión de misión
-- **Capítulo 8**: Behavior Trees para implementación de tareas
-- **Capítulo 1**: Modelo Misión-Tarea-Capacidad aplicado explícitamente
-- **Capítulo 5**: Sistema observable con publicación de estado
-
-## Ejercicios Propuestos
-
-1. Modifica `task_b.xml` para que falle aleatoriamente y observa cómo la FSM reintenta desde Task A
-2. Añade una cuarta tarea que se ejecute en paralelo con Task B
-3. Implementa un nodo custom de BT que haga algo más complejo que un log
-4. Añade parámetros configurables a las tareas mediante el blackboard
-5. Implementa un mecanismo de cancelación externa de la misión
-
-## Referencias
-
-- BehaviorTree.CPP: https://www.behaviortree.dev/
-- ROS 2 Lifecycle Nodes: https://design.ros2.org/articles/node_lifecycle.html
+1. Haz que `task_b.xml` falle y observa cómo la FSM reintenta desde `TASK_A`.
+2. Añade un nodo BT propio (por ejemplo, uno que escriba un mensaje en el log), regístralo en
+   la factoría de `BTTaskNode` y úsalo en un XML.
+3. Añade una cuarta tarea y su estado en la FSM.
+4. Implementa la cancelación externa de la misión (por ejemplo, con un servicio).
