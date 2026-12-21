@@ -4,7 +4,8 @@
 > Para ROS 2 Jazzy (Ubuntu 24.04) está la rama `main`, con los mismos ejemplos: usa la de la
 > distribución que tengas. Los cambios se hacen en `main` y se
 > integran aquí con `git merge main`; en esta rama solo va lo propio de Lyrical (este README,
-> `thirdparty.repos`, `requirements.txt` y algunas API del driver del Kobuki).
+> `thirdparty.repos`, `requirements.txt`, algunas API del driver del Kobuki y algunos parámetros
+> de Nav2).
 
 Workspace de ROS 2 Lyrical de la asignatura Arquitecturas Software para Robots: nodos,
 sensores y TF, máquinas de estados, navegación, behavior trees, interacción
