@@ -129,8 +129,9 @@ HSVFilterNode::publish_detection(
     vision_msgs::msg::Detection2D detection_msg;
     detection_msg.header.frame_id = image->header.frame_id;
     detection_msg.header.stamp = image->header.stamp;
-    detection_msg.bbox.center.position.x = point.x + bbx.width / 2;
-    detection_msg.bbox.center.position.y = point.y + bbx.height / 2;
+    // Centre of the bounding box (bbx.x/bbx.y is its top-left corner)
+    detection_msg.bbox.center.position.x = bbx.x + bbx.width / 2.0;
+    detection_msg.bbox.center.position.y = bbx.y + bbx.height / 2.0;
     detection_msg.bbox.size_x = bbx.width;
     detection_msg.bbox.size_y = bbx.height;
 

@@ -95,6 +95,13 @@ DetectionTo3DfromDepthNode::callback_sync(
       detection_3d_msg.header = detection_msg->header;
       detection_3d_msg.results = detection.results;
 
+      // Pixel of the detection centre; skip it if it falls outside the image
+      const int u = static_cast<int>(detection.bbox.center.position.x);
+      const int v = static_cast<int>(detection.bbox.center.position.y);
+      if (u < 0 || v < 0 || u >= cv_depth_ptr->image.cols || v >= cv_depth_ptr->image.rows) {
+        continue;
+      }
+
       float depth = 0.0;
       if (image_msg->encoding == "16UC1") {
         depth = depth_image_proc::DepthTraits<uint16_t>::toMeters(
@@ -105,7 +112,8 @@ DetectionTo3DfromDepthNode::callback_sync(
           cv::Point2d(detection.bbox.center.position.x, detection.bbox.center.position.y));
       }
 
-      if (std::isnan(depth)) {
+      // No valid depth: 0 (16UC1) or NaN/Inf (32FC1)
+      if (!std::isfinite(depth) || depth <= 0.0f) {
         continue;
       }
 

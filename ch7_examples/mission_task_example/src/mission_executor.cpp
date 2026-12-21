@@ -40,13 +40,9 @@ void MissionExecutor::initialize()
 {
   RCLCPP_INFO(node_->get_logger(), "Initializing Mission Executor with lifecycle tasks");
 
-  // Configure all task nodes
-  RCLCPP_INFO(node_->get_logger(), "Configuring task nodes...");
-  task_a_node_->configure();
-  task_b_node_->configure();
-  task_c_node_->configure();
-
-  RCLCPP_INFO(node_->get_logger(), "All tasks configured successfully");
+  // The task nodes stay unconfigured until the FSM enters their state:
+  // transition_to() configures and activates them, and the handlers
+  // deactivate and clean them up when the task finishes (so a task can run again)
 
   // Create timer to execute FSM update at 10 Hz
   timer_ = node_->create_wall_timer(
