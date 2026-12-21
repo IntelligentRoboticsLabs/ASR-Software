@@ -1,7 +1,8 @@
 # ASR-Software
 
 > **Rama `lyrical`**: el mismo código que `main` adaptado a ROS 2 Lyrical (Ubuntu 26.04).
-> Los alumnos usan `main` (ROS 2 Jazzy, Ubuntu 24.04). Los cambios se hacen en `main` y se
+> Para ROS 2 Jazzy (Ubuntu 24.04) está la rama `main`, con los mismos ejemplos: usa la de la
+> distribución que tengas. Los cambios se hacen en `main` y se
 > integran aquí con `git merge main`; en esta rama solo va lo propio de Lyrical (este README,
 > `thirdparty.repos`, `requirements.txt` y algunas API del driver del Kobuki).
 
