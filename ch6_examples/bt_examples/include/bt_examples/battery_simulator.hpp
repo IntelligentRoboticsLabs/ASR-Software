@@ -22,4 +22,5 @@ private:
 	double battery_percentage_;
 	double drain_time_;
 	double drain_rate_;
+	bool depleted_logged_ = false;
 };

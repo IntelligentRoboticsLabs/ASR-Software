@@ -13,7 +13,7 @@
     : Node("battery_simulator"),
       battery_percentage_(100.0)
   {
-    this->declare_parameter<double>("drain_time", 60.0);
+    this->declare_parameter<double>("drain_time", 120.0);
     drain_time_ = this->get_parameter("drain_time").as_double();
     double publish_rate = 10.0;
     drain_rate_ = 100.0 / (drain_time_ * publish_rate);
@@ -60,8 +60,9 @@
     if (battery_percentage_ <= 10.0 && battery_percentage_ > 9.5) {
       RCLCPP_ERROR(this->get_logger(), "🔴 Batería CRÍTICA: %.1f%%", battery_percentage_);
     }
-    if (battery_percentage_ <= 0.01) {
+    if (battery_percentage_ <= 0.01 && !depleted_logged_) {
       RCLCPP_FATAL(this->get_logger(), "💀 Batería AGOTADA");
+      depleted_logged_ = true;
     }
   }
 
@@ -69,6 +70,7 @@
   {
     if (msg->data) {
       battery_percentage_ = 100.0;
+      depleted_logged_ = false;
       RCLCPP_INFO(this->get_logger(), "Robot en cargador: batería al 100%%");
     }
   }
