@@ -29,7 +29,8 @@ def generate_launch_description():
     mission_fsm_node = Node(
         package='mission_task_example',
         executable='mission_fsm_example',
-        name='mission_fsm_node',
+        # No 'name' here: it would rename every node in the process (the FSM node
+        # and the three task nodes), so the program names them itself
         output='screen',
         parameters=[],
         arguments=['--ros-args', '--log-level', LaunchConfiguration('log_level')]
