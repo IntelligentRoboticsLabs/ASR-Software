@@ -26,10 +26,10 @@ MissionExecutor::MissionExecutor(
   std::shared_ptr<rclcpp_lifecycle::LifecycleNode> task_b_node,
   std::shared_ptr<rclcpp_lifecycle::LifecycleNode> task_c_node)
 : node_(node),
+  current_state_(MissionState::IDLE),
   task_a_node_(task_a_node),
   task_b_node_(task_b_node),
   task_c_node_(task_c_node),
-  current_state_(MissionState::IDLE),
   idle_ticks_(0),
   completed_ticks_(0)
 {
