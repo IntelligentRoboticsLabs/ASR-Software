@@ -19,6 +19,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import SetRemap
@@ -79,7 +80,10 @@ def generate_launch_description():
         launch_arguments={
             'use_sim_time': use_sim_time,
             'rviz': rviz
-        }.items()
+        }.items(),
+        # rviz_launch.py has no 'rviz' argument: without this condition,
+        # rviz:=False was ignored
+        condition=IfCondition(rviz),
     )
 
     # Remappings
