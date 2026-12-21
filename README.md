@@ -1,5 +1,9 @@
 # ASR-Software
 
+> **Rama `main`**: ROS 2 Jazzy (Ubuntu 24.04). Para ROS 2 Lyrical (Ubuntu 26.04) está la rama
+> [`lyrical`](https://github.com/IntelligentRoboticsLabs/ASR-Software/tree/lyrical), con los mismos
+> ejemplos: usa la de la distribución que tengas.
+
 Workspace de ROS 2 Jazzy de la asignatura Arquitecturas Software para Robots: nodos,
 sensores y TF, máquinas de estados, navegación, behavior trees, interacción
 humano-robot y misiones, con el robot Kobuki (real o simulado).
