@@ -266,7 +266,7 @@ BatteryState* BatteryCriticalState::check_transitions()
 }
 
 // ============================================================================
-// IMPLEMENTACIÓN DE SimulatedInputOrthogonal Y BatterySimulator
+// IMPLEMENTACIÓN DE SimulatedInputOrthogonal
 // ============================================================================
 
 SimulatedInputOrthogonal::SimulatedInputOrthogonal(std::shared_ptr<OrthogonalRobot> robot) 
@@ -281,32 +281,6 @@ SimulatedInputOrthogonal::SimulatedInputOrthogonal(std::shared_ptr<OrthogonalRob
     });
 }
 
-BatterySimulator::BatterySimulator() : Node("battery_simulator")
-{
-  battery_pub_ = this->create_publisher<sensor_msgs::msg::BatteryState>(
-    "/battery_state", 10);
-  
-  timer_ = this->create_wall_timer(
-    std::chrono::seconds(2),
-    std::bind(&BatterySimulator::publish_battery, this));
-  
-  RCLCPP_INFO(this->get_logger(), "Simulador de batería iniciado - Descarga gradual");
-}
-
-void BatterySimulator::publish_battery()
-{
-  auto msg = sensor_msgs::msg::BatteryState();
-  msg.percentage = battery_level_ / 100.0;
-  battery_pub_->publish(msg);
-  
-  // Simular descarga gradual
-  battery_level_ -= 2.0;
-  if (battery_level_ < 0.0) {
-    battery_level_ = 100.0;  // Reiniciar para demostración continua
-    RCLCPP_INFO(this->get_logger(), "🔋 Batería recargada al 100%% (simulación)");
-  }
-}
-
 }  // namespace fsm_examples
 
 // ============================================================================
@@ -318,12 +292,10 @@ int main(int argc, char** argv)
   
   auto robot_node = std::make_shared<fsm_examples::OrthogonalRobot>();
   auto input_node = std::make_shared<fsm_examples::SimulatedInputOrthogonal>(robot_node);
-  auto battery_sim_node = std::make_shared<fsm_examples::BatterySimulator>();
   
   rclcpp::executors::MultiThreadedExecutor executor;
   executor.add_node(robot_node);
   executor.add_node(input_node);
-  executor.add_node(battery_sim_node);
   
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");

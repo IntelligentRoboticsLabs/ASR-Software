@@ -243,6 +243,9 @@ ros2 run fsm_examples fsm_oop_example
 ros2 run fsm_examples fsm_orthogonal_example
 ```
 
+`fsm_orthogonal_example` lee la batería de `/battery_state`: para que cambie, lanza también
+`ros2 run fsm_examples battery_simulator` (o usa el launch file, que lo lanza).
+
 ### Opción 2: Usar launch files con remappings (Recomendado)
 
 Los launch files incluyen **remappings configurables** para adaptar los ejemplos a diferentes robots:

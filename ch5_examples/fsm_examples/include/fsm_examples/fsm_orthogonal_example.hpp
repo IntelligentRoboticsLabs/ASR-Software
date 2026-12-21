@@ -223,11 +223,11 @@ private:
   void print_status();
 
   friend class SimulatedInputOrthogonal;
-  friend class BatterySimulator;
 };
 
 // ============================================================================
-// SIMULACIÓN DE ENTRADA Y BATERÍA
+// SIMULACIÓN DE ENTRADA
+// (la batería la publica el nodo battery_simulator, que lanza el launch file)
 // ============================================================================
 
 class SimulatedInputOrthogonal : public rclcpp::Node
@@ -237,19 +237,6 @@ public:
 
 private:
   std::shared_ptr<OrthogonalRobot> robot_;
-  rclcpp::TimerBase::SharedPtr timer_;
-};
-
-class BatterySimulator : public rclcpp::Node
-{
-public:
-  BatterySimulator();
-
-private:
-  void publish_battery();
-
-  double battery_level_ = 100.0;
-  rclcpp::Publisher<sensor_msgs::msg::BatteryState>::SharedPtr battery_pub_;
   rclcpp::TimerBase::SharedPtr timer_;
 };
 
