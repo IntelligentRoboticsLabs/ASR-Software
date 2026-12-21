@@ -71,10 +71,10 @@ TFSeekerNode::control_cycle()
     vel_publisher_->publish(twist);
 
     if (fabs(angle) < 0.2 && dist < 1.3) {
-      RCLCPP_INFO(get_logger(), "Pew Pew Madafakas");
+      RCLCPP_INFO(get_logger(), "Target reached");
     }
   } else {
-    RCLCPP_WARN_STREAM(get_logger(), "Error in TF odom -> base_footprint [<< " << error << "]");
+    RCLCPP_WARN_STREAM(get_logger(), "Error in TF base_footprint -> target [" << error << "]");
   }
 }
 

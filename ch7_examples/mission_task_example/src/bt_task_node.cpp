@@ -44,7 +44,7 @@ bool BTTaskNode::do_task_work()
     try {
       RCLCPP_INFO(get_logger(), "[%s] Loading BT from: %s", get_name(), bt_xml_file_.c_str());
       
-      // Load and create tree from XML file (BT v3 API)
+      // Load and create tree from XML file (BehaviorTree.CPP v4 API)
       tree_ = std::make_unique<BT::Tree>(
         factory_.createTreeFromFile(bt_xml_file_));
     } catch (const std::exception & e) {

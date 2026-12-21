@@ -21,6 +21,7 @@ find_package(ament_index_cpp REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
 find_package(simple_hri_interfaces REQUIRED)
 find_package(hri_client REQUIRED)
+find_package(navigation_client REQUIRED)
 
 # BT node implementations library
 add_library(bt_nodes SHARED
@@ -56,6 +57,7 @@ target_link_libraries(bt_nodes PUBLIC
   ${geometry_msgs_TARGETS}
   tf2_ros::tf2_ros
   hri_client::hri_client
+  navigation_client::navigation_client
   ${nav2_msgs_TARGETS}
   behaviortree_cpp::behaviortree_cpp
   ${simple_hri_interfaces_TARGETS}
