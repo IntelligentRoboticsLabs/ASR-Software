@@ -3,8 +3,8 @@
   BTCPP_format="4" 
   main_tree_to_execute="BumpAndGo">
   <BehaviorTree ID="BumpAndGo">
-    <!-- Raíz: Fallback para priorizar batería baja -->
-    <Fallback name="MainLoop">
+    <!-- Raíz: ReactiveFallback para priorizar batería baja (se reevalúa en cada tick) -->
+    <ReactiveFallback name="MainLoop">
       
       <!-- Rama 1: Si batería baja, ir a cargar -->
       <Sequence name="BatteryManagement">
@@ -37,6 +37,6 @@
         
       </ReactiveFallback>
       
-    </Fallback>
+    </ReactiveFallback>
   </BehaviorTree>
 </root>
