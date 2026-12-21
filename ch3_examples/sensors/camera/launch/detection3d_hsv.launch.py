@@ -39,7 +39,7 @@ def generate_launch_description():
                         output='screen',
                         parameters=[param_file],
                         remappings=[
-                          ('input_depth', '/rgbd_camera/depth/image_raw'),
+                          ('input_depth', '/rgbd_camera/depth_image'),
                           ('input_detection_2d', 'detection_2d'),
                           ('camera_info', '/rgbd_camera/camera_info'),
                           ('output_detection_3d', 'detection_3d'),
