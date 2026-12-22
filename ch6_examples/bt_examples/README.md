@@ -97,6 +97,16 @@ Launch arguments (`ros2 launch bt_examples bumpandgo_bt_example.launch.py --show
 `charger_x` and `charger_y` are ROS 2 parameters of type double: write them with a decimal
 point (`charger_x:=1.0`, not `charger_x:=1`).
 
+With the TurtleBot 4, use `bumpandgo_bt_example_tb4.launch.py`, with the same arguments. It
+remaps `cmd_vel` to `/cmd_vel_unstamped` (the robot's `/cmd_vel` is `TwistStamped`), keeps
+`/scan`, and moves the simulated battery to `/battery_state_sim`, because the robot publishes
+its own `/battery_state`. Start the simulator, with Nav2 if the robot is to return to the
+charger, and undock the robot first (see the main [README](../../README.md#turtlebot-4)):
+
+```bash
+ros2 launch bt_examples bumpandgo_bt_example_tb4.launch.py
+```
+
 ### Tree (`config/bumpandgo_tree.xml`)
 
 ```text

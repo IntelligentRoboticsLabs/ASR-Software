@@ -210,3 +210,18 @@ ros2 launch fsm_examples fsm_oop_example.launch.py scan_topic:=/scan use_sim_tim
 
 For another robot, give its topics as arguments, for example
 `cmd_vel_topic:=/my_robot/cmd_vel scan_topic:=/my_robot/scan`.
+
+### With the TurtleBot 4
+
+Each launch file has a version for the TurtleBot 4 (`_tb4`), which gives the arguments the
+robot's topics: `cmd_vel_topic:=/cmd_vel_unstamped` (the robot's `/cmd_vel` is
+`TwistStamped`) and `scan_topic:=/scan`; the orthogonal one also moves its simulated
+battery to `/battery_state_sim`, because the robot publishes its own `/battery_state`.
+Start the simulator and undock the robot first (see the main
+[README](../../README.md#turtlebot-4)):
+
+```bash
+ros2 launch fsm_examples fsm_basic_example_tb4.launch.py
+ros2 launch fsm_examples fsm_oop_example_tb4.launch.py
+ros2 launch fsm_examples fsm_orthogonal_example_tb4.launch.py drain_time:=120.0
+```
