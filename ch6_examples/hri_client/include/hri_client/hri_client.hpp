@@ -148,7 +148,7 @@ private:
   void listened_text_callback(const std_msgs::msg::String::SharedPtr msg);
 
   // Nodo de ROS 2 que gestiona la comunicación
-  // NOTA: Puntero raw porque el cliente siempre es miembro del nodo (lifetime garantizado)
+  // NOTA: puntero raw; el nodo debe vivir más que el cliente
   rclcpp::Node * node_;
 
   // Clientes de las acciones y de los servicios
