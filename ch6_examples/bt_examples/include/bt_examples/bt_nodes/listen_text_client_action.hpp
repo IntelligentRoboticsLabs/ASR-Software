@@ -24,8 +24,8 @@
 
 #include "hri_client/hri_client.hpp"
 
-// ListenTextClient: como ListenText, pero a través de HRIClient (compartido en la
-// blackboard). FAILURE si nadie habla (TIMEOUT) o falla; halt -> cancel_listening().
+// ListenTextClient: like ListenText, but through HRIClient (shared through the
+// blackboard). FAILURE if nobody speaks (TIMEOUT) or it fails; halt -> cancel_listening().
 class ListenTextClientAction : public BT::StatefulActionNode
 {
 public:

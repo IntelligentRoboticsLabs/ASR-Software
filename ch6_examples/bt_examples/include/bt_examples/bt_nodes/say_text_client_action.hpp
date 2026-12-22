@@ -24,8 +24,8 @@
 
 #include "hri_client/hri_client.hpp"
 
-// SayTextClient: como SayText, pero a través de HRIClient (compartido en la blackboard).
-// Termina cuando el audio termina de verdad; halt -> cancel_speaking() (corta el audio).
+// SayTextClient: like SayText, but through HRIClient (shared through the blackboard).
+// Ends when the audio has actually finished; halt -> cancel_speaking() (cuts off the audio).
 class SayTextClientAction : public BT::StatefulActionNode
 {
 public:

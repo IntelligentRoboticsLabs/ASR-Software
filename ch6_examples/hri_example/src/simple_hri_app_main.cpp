@@ -19,11 +19,11 @@ int main(int argc, char * argv[])
 {
   rclcpp::init(argc, argv);
 
-  // Crear la aplicación principal
+  // Create the main application
   auto app = std::make_shared<SimpleHRIApp>();
   
-  // Solo necesitamos un nodo en el executor
-  // HRIClient ahora es un componente que usa el nodo de la app
+  // We only need one node in the executor
+  // HRIClient is now a component that uses the app's node
   rclcpp::spin(app);
 
   rclcpp::shutdown();

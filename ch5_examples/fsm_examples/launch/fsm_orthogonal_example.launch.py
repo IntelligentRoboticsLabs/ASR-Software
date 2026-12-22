@@ -1,6 +1,6 @@
 """
-Launch file para fsm_orthogonal_example con remappings configurables
-Incluye simulador de batería con tiempo de drenaje configurable
+Launch file for fsm_orthogonal_example with configurable remappings
+Includes a battery simulator with a configurable drain time
 """
 
 from launch import LaunchDescription
@@ -10,45 +10,45 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    # Argumentos de lanzamiento
+    # Launch arguments
     cmd_vel_topic_arg = DeclareLaunchArgument(
         'cmd_vel_topic',
         default_value='/cmd_vel',
-        description='Topic para publicar comandos de velocidad'
+        description='Topic to publish velocity commands'
     )
     
     scan_topic_arg = DeclareLaunchArgument(
         'scan_topic',
         default_value='/scan_raw',
-        description='Topic para recibir datos del láser'
+        description='Topic to receive laser data'
     )
     
     battery_topic_arg = DeclareLaunchArgument(
         'battery_topic',
         default_value='/battery_state',
-        description='Topic para recibir estado de batería'
+        description='Topic to receive the battery state'
     )
     
     use_sim_time_arg = DeclareLaunchArgument(
         'use_sim_time',
         default_value='true',
-        description='Usar tiempo de simulación'
+        description='Use simulation time'
     )
     
     drain_time_arg = DeclareLaunchArgument(
         'drain_time',
         default_value='60.0',
-        description='Tiempo en segundos para drenar la batería de 100% a 0%'
+        description='Time in seconds to drain the battery from 100% to 0%'
     )
     
-    # Configuración
+    # Configuration
     cmd_vel_topic = LaunchConfiguration('cmd_vel_topic')
     scan_topic = LaunchConfiguration('scan_topic')
     battery_topic = LaunchConfiguration('battery_topic')
     use_sim_time = LaunchConfiguration('use_sim_time')
     drain_time = LaunchConfiguration('drain_time')
     
-    # Simulador de batería
+    # Battery simulator
     battery_simulator_node = Node(
         package='fsm_examples',
         executable='battery_simulator',
@@ -63,7 +63,7 @@ def generate_launch_description():
         }]
     )
     
-    # Nodo del ejemplo ortogonal con remappings
+    # Orthogonal example node with remappings
     orthogonal_fsm_node = Node(
         package='fsm_examples',
         executable='fsm_orthogonal_example',

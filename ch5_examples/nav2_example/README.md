@@ -1,28 +1,28 @@
 # nav2_example
 
-Ejemplos de uso de la acción `NavigateToPose` de Nav2 a través de `NavigationClient`
-(paquete `navigation_client`).
+Examples of using the Nav2 `NavigateToPose` action through `NavigationClient`
+(`navigation_client` package).
 
-## Contenido
+## Contents
 
-**`simple_navigation_app`** (patrón NO BLOQUEANTE):
+**`simple_navigation_app`** (NON-BLOCKING pattern):
 
-- Usa `NavigationClient` desde un timer, con 4 fases:
-  1. Verificar la disponibilidad de Nav2 (`wait_until_ready`)
-  2. Enviar el objetivo (`start_navigation`, con *timeout*)
-  3. Monitorizar el progreso (`is_navigation_done`, `get_navigation_feedback`)
-  4. Procesar el resultado (`get_navigation_state`: `COMPLETED`, `ERROR`, `TIMEOUT` o
+- Uses `NavigationClient` from a timer, in 4 phases:
+  1. Check that Nav2 is available (`wait_until_ready`)
+  2. Send the goal (`start_navigation`, with a *timeout*)
+  3. Monitor the progress (`is_navigation_done`, `get_navigation_feedback`)
+  4. Process the result (`get_navigation_state`: `COMPLETED`, `ERROR`, `TIMEOUT`, or
      `CANCELED`)
-- El objetivo y el *timeout* son parámetros: `x`, `y`, `yaw` (frame `map`) y
-  `goal_timeout` (segundos de tiempo del robot; por defecto 120).
-- Termina al acabar la navegación.
+- The goal and the *timeout* are parameters: `x`, `y`, `yaw` (`map` frame) and
+  `goal_timeout` (seconds of robot time; 120 by default).
+- It exits when the navigation finishes.
 
-**`simple_navigation_app_wait`** (patrón BLOQUEANTE):
+**`simple_navigation_app_wait`** (BLOCKING pattern):
 
-- Recorre 4 waypoints en secuencia con `wait_for_navigation_result()`.
-- Código más simple para secuencias, pero el nodo no atiende nada más mientras espera.
+- Visits 4 waypoints in sequence with `wait_for_navigation_result()`.
+- Simpler code for sequences, but the node does nothing else while it waits.
 
-## Estructura del paquete
+## Package structure
 
 ```text
 nav2_example/
@@ -38,9 +38,9 @@ nav2_example/
 └── package.xml
 ```
 
-`NavigationClient` está en el paquete `navigation_client` (ver su README).
+`NavigationClient` is in the `navigation_client` package (see its README).
 
-## Compilación
+## Building
 
 ```bash
 cd ~/asr_ws
@@ -48,22 +48,22 @@ python3 -m colcon build --symlink-install --packages-up-to nav2_example
 source install/setup.bash
 ```
 
-## Uso
+## Usage
 
-Con Nav2 en marcha, un mapa cargado y el robot localizado:
+With Nav2 running, a map loaded and the robot localized:
 
 ```bash
-# Un objetivo (no bloqueante); el objetivo y el timeout se pueden cambiar
+# One goal (non-blocking); the goal and the timeout can be changed
 ros2 run nav2_example simple_navigation_app
 ros2 run nav2_example simple_navigation_app --ros-args -p x:=2.0 -p y:=1.5 -p goal_timeout:=60.0
 
-# Varios waypoints en secuencia (bloqueante)
+# Several waypoints in sequence (blocking)
 ros2 run nav2_example simple_navigation_app_wait
 ```
 
-En simulación, añadir `-p use_sim_time:=true`: el *timeout* cuenta tiempo del robot.
+In simulation, add `-p use_sim_time:=true`: the *timeout* counts robot time.
 
-## Usar NavigationClient en tu propio paquete
+## Using NavigationClient in your own package
 
 `package.xml`:
 
@@ -75,14 +75,14 @@ En simulación, añadir `-p use_sim_time:=true`: el *timeout* cuenta tiempo del 
 
 ```cmake
 find_package(navigation_client REQUIRED)
-target_link_libraries(mi_aplicacion navigation_client::navigation_client)
+target_link_libraries(my_application navigation_client::navigation_client)
 ```
 
-Código:
+Code:
 
 ```cpp
 #include "navigation_client/navigation_client.hpp"
 
-// En el constructor del nodo (composición: el cliente usa este nodo)
+// In the node constructor (composition: the client uses this node)
 nav_client_ = std::make_shared<NavigationClient>(this);
 ```

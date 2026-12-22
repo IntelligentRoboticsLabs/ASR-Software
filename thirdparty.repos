@@ -1,12 +1,12 @@
-# Paquetes de terceros que se descargan en src/thirdparty (ver README.md):
+# Third-party packages downloaded into src/thirdparty (see README.md):
 #   cd ~/asr_ws/src && vcs import < thirdparty.repos
-# BehaviorTree.CPP y el resto de dependencias de ROS 2 se instalan con rosdep.
+# BehaviorTree.CPP and the other ROS 2 dependencies are installed with rosdep.
 repositories:
   thirdparty/simple_hri:
     type: git
     url: https://github.com/rodperex/simple_hri.git
     version: main
-  # Rama lyrical: kobuki_velocity_smoother no está empaquetado para Lyrical
+  # lyrical branch: kobuki_velocity_smoother is not packaged for Lyrical
   thirdparty/kobuki_velocity_smoother:
     type: git
     url: https://github.com/kobuki-base/kobuki_velocity_smoother.git

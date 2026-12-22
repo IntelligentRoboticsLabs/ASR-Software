@@ -27,7 +27,7 @@ set(dependencies
   hri_client
 )
 
-# Targets de CMake de las dependencias (ament_target_dependencies no existe desde Lyrical)
+# CMake targets of the dependencies (ament_target_dependencies was removed in Lyrical)
 set(dependency_targets
   rclcpp::rclcpp
   rclcpp_lifecycle::rclcpp_lifecycle

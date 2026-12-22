@@ -3,7 +3,7 @@
 <package format="3">
   <name>nav2_example</name>
   <version>1.0.0</version>
-  <description>Ejemplos de uso de Nav2 NavigateToPose action client</description>
+  <description>Usage examples of the Nav2 NavigateToPose action client</description>
   <maintainer email="user@todo.todo">ASR Course</maintainer>
   <license>Apache-2.0</license>
 

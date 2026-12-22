@@ -21,8 +21,8 @@ int main(int argc, char** argv)
   
   auto app = std::make_shared<SimpleNavigationApp>();
   
-  // Solo necesitamos un nodo en el executor
-  // NavigationClient ahora es un componente que usa el nodo de la app
+  // We only need one node in the executor
+  // NavigationClient is now a component that uses the app's node
   rclcpp::spin(app);
   
   rclcpp::shutdown();

@@ -36,19 +36,20 @@ std::string SayTextClientAction::formatText(const std::string & text)
 
 BT::NodeStatus SayTextClientAction::onStart()
 {
-  // Obtener el texto a decir del puerto de entrada
+  // Get the text to say from the input port
   std::string text;
   if (!getInput("text", text)) {
     RCLCPP_ERROR(node_->get_logger(), "SayTextClientAction: 'text' input port is required");
     return BT::NodeStatus::FAILURE;
   }
 
-  // Formatear el texto (expandir variables del blackboard y formatear listas)
+  // Format the text (expand blackboard variables and format lists)
   text = formatText(text);
 
   RCLCPP_INFO(node_->get_logger(), "Saying: '%s'", text.c_str());
 
-  // Usar HRIClient para iniciar TTS (el timeout lo gestiona el cliente)
+  // Asynchronous request: onRunning() checks when it ends.
+  // The client handles the timeout
   hri_client_->start_speaking(text, getInput<double>("timeout").value_or(0.0));
 
   return BT::NodeStatus::RUNNING;
@@ -60,7 +61,7 @@ BT::NodeStatus SayTextClientAction::onRunning()
     return BT::NodeStatus::RUNNING;
   }
 
-  // Cómo terminó: COMPLETED, ERROR, TIMEOUT o CANCELED
+  // How it ended: COMPLETED, ERROR, TIMEOUT, or CANCELED
   auto state = hri_client_->get_speaking_state();
   if (state == OperationState::COMPLETED) {
     RCLCPP_INFO(node_->get_logger(), "TTS completed successfully");
@@ -73,7 +74,7 @@ BT::NodeStatus SayTextClientAction::onRunning()
 
 void SayTextClientAction::onHalted()
 {
-  // Si el árbol interrumpe este nodo, el robot deja de hablar
+  // If the tree halts this node, the robot stops speaking
   RCLCPP_WARN(node_->get_logger(), "TTS action halted");
   hri_client_->cancel_speaking();
 }

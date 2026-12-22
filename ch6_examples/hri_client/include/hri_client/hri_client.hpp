@@ -30,44 +30,44 @@
 
 #include "hri_client/action_call.hpp"
 
-// Estado de cada operación. Mismos estados que NavigationState (navigation_client):
-// todas las capacidades cumplen el mismo contrato.
+// State of each operation. Same states as NavigationState (navigation_client):
+// every capability fulfills the same contract.
 enum class OperationState
 {
-  IDLE,         // Nunca se ha lanzado
-  IN_PROGRESS,  // Lanzada, sin terminar
-  COMPLETED,    // Terminó bien
-  ERROR,        // Terminó mal (fallo del servidor, respuesta no válida, goal rechazado)
-  TIMEOUT,      // Se agotó el tiempo
-  CANCELED      // La canceló el cliente (cancel_*()) o el servidor
+  IDLE,         // Never started
+  IN_PROGRESS,  // Started, not finished
+  COMPLETED,    // Finished successfully
+  ERROR,        // Finished with an error (server failure, invalid response, goal rejected)
+  TIMEOUT,      // Time ran out
+  CANCELED      // Canceled by the client (cancel_*()) or by the server
 };
 
-// Nombre del estado, para los logs
+// State name, for the logs
 const char * to_string(OperationState state);
 
-// HRIClient: cliente de las capacidades de interacción de simple_hri
+// HRIClient: client for the interaction capabilities of simple_hri
 //
-// - Escuchar (STT) y hablar (TTS) son ACCIONES (/stt_action, /tts_action): duran
-//   segundos, dan feedback, se pueden cancelar y hablar termina cuando el audio
-//   termina de verdad (no hay que estimar la duración).
-// - Extraer información (Extract) y sí/no (YesNo) son SERVICIOS (/extract_service,
-//   /yesno_service): consultas sobre un texto, normalmente el que devuelve STT.
+// - Listening (STT) and speaking (TTS) are ACTIONS (/stt_action, /tts_action): they take
+//   seconds, provide feedback, can be canceled, and speaking ends when the audio has
+//   actually finished (no need to estimate the duration).
+// - Extracting information (Extract) and yes/no (YesNo) are SERVICES (/extract_service,
+//   /yesno_service): queries about a text, usually the one returned by STT.
 //
-// CONTRATO DE LA CAPACIDAD (igual que NavigationClient), NO BLOQUEANTE:
-//   start_*()       lanza la operación y retorna inmediatamente
-//   is_*_done()     se consulta en cada ciclo de control; true cuando ha terminado
-//   get_*_state()   cómo terminó: COMPLETED, ERROR, TIMEOUT o CANCELED
-//   get_*()         el resultado (texto escuchado, información extraída, sí/no)
-//   cancel_*()      la termina con el estado CANCELED
+// CAPABILITY CONTRACT (same as NavigationClient), NON-BLOCKING:
+//   start_*()       launches the operation and returns immediately
+//   is_*_done()     queried in each control cycle; true when it has finished
+//   get_*_state()   how it ended: COMPLETED, ERROR, TIMEOUT, or CANCELED
+//   get_*()         the result (listened text, extracted information, yes/no)
+//   cancel_*()      ends it with the CANCELED state
 //
-// DECISIÓN DE DISEÑO - Composición con puntero raw:
-// - Guarda un puntero raw a su nodo (rclcpp::Node*), que debe vivir más que el cliente
-//   (por ejemplo, porque el cliente es miembro del nodo).
-// - Así el nodo puede pasar 'this' desde su constructor, donde no puede usarse
-//   shared_from_this().
+// DESIGN DECISION - Composition with a raw pointer:
+// - It keeps a raw pointer to its node (rclcpp::Node*), which must outlive the client
+//   (for example, because the client is a member of the node).
+// - This way, the node can pass 'this' from its constructor, where
+//   shared_from_this() cannot be used.
 //
-// Se asume que el nodo se ejecuta con un executor de un hilo (rclcpp::spin o spin_some):
-// los callbacks y el ciclo de control nunca se ejecutan a la vez.
+// The node is assumed to run with a single-threaded executor (rclcpp::spin or spin_some):
+// the callbacks and the control cycle never run at the same time.
 class HRIClient
 {
 public:
@@ -78,80 +78,80 @@ public:
 
   explicit HRIClient(rclcpp::Node * node);
 
-  // Espera a las acciones (escuchar, hablar) y a los servicios (extraer, sí/no)
+  // Waits for the actions (listen, speak) and the services (extract, yes/no)
   bool wait_until_ready(std::chrono::seconds timeout = std::chrono::seconds(5));
 
-  // ============ ESCUCHAR (STT, acción /stt_action) ============
+  // ============ LISTEN (STT, /stt_action action) ============
 
-  // timeout_sec: tiempo para que la persona EMPIECE a hablar (el servidor deja de grabar
-  // si nadie habla -> TIMEOUT); si habla, espera a que termine. 0 = valor por defecto
-  // del servidor (10 s)
+  // timeout_sec: time for the person to START speaking (the server stops recording
+  // if nobody speaks -> TIMEOUT); if the person speaks, it waits for them to finish.
+  // 0 = server default (10 s)
   void start_listening(double timeout_sec = 0.0);
   bool is_listening_done();
   std::string get_listened_text() const {return stt_text_;}
-  // Fase de la escucha: "listening", "speech_detected", "transcribing" ("" sin feedback)
+  // Listening phase: "listening", "speech_detected", "transcribing" ("" without feedback)
   std::string get_listening_feedback() const;
 
-  // ============ HABLAR (TTS, acción /tts_action) ============
+  // ============ SPEAK (TTS, /tts_action action) ============
 
-  // Termina cuando acaba de verdad la reproducción. timeout_sec: si tarda más, se
-  // cancela (se corta el audio) -> TIMEOUT. 0 = sin límite
+  // Ends when playback has actually finished. timeout_sec: if it takes longer, it is
+  // canceled (the audio is cut off) -> TIMEOUT. 0 = no limit
   void start_speaking(const std::string & text, double timeout_sec = 0.0);
   bool is_speaking_done();
-  // Segundos de reproducción que faltan (-1.0 antes del primer feedback)
+  // Seconds of playback left (-1.0 before the first feedback)
   float get_speaking_feedback() const;
 
-  // ============ EXTRAER INFORMACIÓN (servicio /extract_service) ============
+  // ============ EXTRACT INFORMATION (/extract_service service) ============
 
-  // No graba audio: el texto se obtiene antes con start_listening()/get_listened_text().
-  // timeout_sec: del cliente (un servicio no se puede cancelar: la respuesta tardía se
-  // descarta). 0 = sin límite
+  // Does not record audio: the text is obtained first with start_listening()/
+  // get_listened_text(). timeout_sec: client-side (a service cannot be canceled: the late
+  // response is discarded). 0 = no limit
   void start_extract(const std::string & interest, const std::string & text,
     double timeout_sec = 0.0);
   bool is_extract_done();
-  // Valores separados por ';' (ej. "agua;cerveza") o "NONE" si no hay nada relevante
+  // Values separated by ';' (e.g., "water;beer") or "NONE" if there is nothing relevant
   std::string get_extracted_info() const {return extracted_info_;}
 
-  // ============ SÍ/NO (servicio /yesno_service) ============
+  // ============ YES/NO (/yesno_service service) ============
 
-  // No graba audio: se le pasa el texto escuchado. 0 = sin límite
+  // Does not record audio: it is given the listened text. 0 = no limit
   void start_yesno(const std::string & text, double timeout_sec = 0.0);
   bool is_yesno_done();
-  // "YES" o "NO" (COMPLETED); "UNKNOWN" o "ERROR..." (ERROR)
+  // "YES" or "NO" (COMPLETED); "UNKNOWN" or "ERROR..." (ERROR)
   std::string get_yesno_result() const {return yesno_result_;}
 
-  // ============ CANCELACIÓN Y ESTADO ============
+  // ============ CANCELLATION AND STATE ============
 
-  void cancel_listening();   // El servidor deja de grabar
-  void cancel_speaking();    // El servidor corta el audio
-  void cancel_extract();     // Se descarta la respuesta
-  void cancel_yesno();       // Se descarta la respuesta
+  void cancel_listening();   // The server stops recording
+  void cancel_speaking();    // The server cuts off the audio
+  void cancel_extract();     // The response is discarded
+  void cancel_yesno();       // The response is discarded
 
   OperationState get_listening_state() const {return stt_state_;}
   OperationState get_speaking_state() const {return tts_state_;}
   OperationState get_extract_state() const {return extract_state_;}
   OperationState get_yesno_state() const {return yesno_state_;}
 
-  // Último texto publicado en /listened_text (lo publica STT con cada transcripción)
+  // Last text published on /listened_text (STT publishes it with each transcription)
   std::string get_last_listened_text() const {return last_listened_text_;}
 
 private:
   using Clock = std::chrono::steady_clock;
 
-  // Plazos en tiempo de RELOJ (steady_clock), también en simulación (a diferencia de
-  // NavigationClient, que cuenta tiempo del robot): escuchar y hablar ocurren en tiempo
-  // real, 8 s para que alguien empiece a hablar deben ser 8 s reales
+  // Deadlines in WALL-CLOCK time (steady_clock), also in simulation (unlike
+  // NavigationClient, which counts robot time): listening and speaking happen in real
+  // time, so 8 s for someone to start speaking must be 8 real seconds
   static std::optional<Clock::time_point> deadline(double timeout_sec);
   static bool expired(const std::optional<Clock::time_point> & deadline);
   static bool is_finished(OperationState state);
 
   void listened_text_callback(const std_msgs::msg::String::SharedPtr msg);
 
-  // Nodo de ROS 2 que gestiona la comunicación
-  // NOTA: puntero raw; el nodo debe vivir más que el cliente
+  // ROS 2 node that handles the communication
+  // NOTE: raw pointer; the node must outlive the client
   rclcpp::Node * node_;
 
-  // Clientes de las acciones y de los servicios
+  // Action and service clients
   rclcpp_action::Client<Listen>::SharedPtr listen_client_;
   rclcpp_action::Client<Say>::SharedPtr say_client_;
   rclcpp::Client<Extract>::SharedPtr extract_client_;

@@ -26,20 +26,20 @@
 namespace hri_client
 {
 
-// ActionCall: seguimiento NO BLOQUEANTE de un goal de una acción (Listen o Say).
+// ActionCall: NON-BLOCKING tracking of an action goal (Listen or Say).
 //
-// Escuchar y hablar duran segundos, por eso simple_hri los ofrece como acciones
-// (/stt_action, /tts_action): el resultado llega cuando la persona ha terminado de
-// hablar o cuando el audio ha terminado de verdad, y el goal se puede cancelar.
+// Listening and speaking take seconds, so simple_hri offers them as actions
+// (/stt_action, /tts_action): the result arrives when the person has finished
+// speaking or when the audio has actually finished, and the goal can be canceled.
 //
-// Uso (en cada ciclo de control, sin bloquear):
-//   send(goal)  -> envía el goal
-//   poll()      -> std::nullopt mientras el goal se ejecuta; su resultado al terminar
-//   cancel()    -> pide al servidor que lo cancele (para la grabación o el audio)
-//   feedback()  -> último feedback recibido (nullptr antes del primero)
+// Usage (in each control cycle, without blocking):
+//   send(goal)  -> sends the goal
+//   poll()      -> std::nullopt while the goal runs; its result when it ends
+//   cancel()    -> asks the server to cancel it (stops the recording or the audio)
+//   feedback()  -> latest feedback received (nullptr before the first one)
 //
-// Los futures los completa quien hace spin del nodo (el executor), igual que en los
-// clientes de servicios. Se asume un executor de un hilo (rclcpp::spin, spin_some).
+// The futures are completed by whoever spins the node (the executor), as with
+// service clients. A single-threaded executor is assumed (rclcpp::spin, spin_some).
 template<class ActionT>
 class ActionCall
 {
@@ -57,9 +57,9 @@ public:
 
     typename Client::SendGoalOptions options;
 
-    // Si se canceló ANTES de que el servidor aceptara el goal, se cancela en cuanto
-    // lo acepta. Se capturan 'shared' y un weak_ptr al cliente (no 'this'): así funciona
-    // aunque este ActionCall ya se haya destruido.
+    // If it was canceled BEFORE the server accepted the goal, it is canceled as soon as
+    // the server accepts it. 'shared' and a weak_ptr to the client are captured (not
+    // 'this'), so it works even if this ActionCall has already been destroyed.
     options.goal_response_callback =
       [shared, weak_client](typename GoalHandle::SharedPtr handle) {
         auto client = weak_client.lock();
@@ -76,8 +76,8 @@ public:
     goal_future_ = client_->async_send_goal(goal, options);
   }
 
-  // std::nullopt mientras el goal se ejecuta; su resultado cuando termina.
-  // Un goal rechazado por el servidor termina con ResultCode::ABORTED y result == nullptr.
+  // std::nullopt while the goal runs; its result when it ends.
+  // A goal rejected by the server ends with ResultCode::ABORTED and result == nullptr.
   std::optional<WrappedResult> poll()
   {
     if (!result_future_.valid()) {
@@ -98,11 +98,11 @@ public:
     return result_future_.get();
   }
 
-  // Pide al servidor que cancele el goal, aunque todavía no lo haya aceptado
+  // Asks the server to cancel the goal, even if it has not accepted it yet
   void cancel()
   {
     if (shared_->cancel_requested.exchange(true)) {
-      return;  // Ya se pidió
+      return;  // Already requested
     }
     if (ready(goal_future_)) {
       auto handle = goal_future_.get();
@@ -110,13 +110,13 @@ public:
         cancel_goal(client_, handle);
       }
     }
-    // Si aún no está aceptado, lo cancela goal_response_callback cuando llegue la respuesta
+    // If not accepted yet, goal_response_callback cancels it when the response arrives
   }
 
   std::shared_ptr<const Feedback> feedback() const {return shared_->last_feedback;}
 
 private:
-  // Estado compartido con los callbacks (pueden ejecutarse cuando este objeto ya no existe)
+  // State shared with the callbacks (they may run after this object no longer exists)
   struct Shared
   {
     std::atomic<bool> cancel_requested{false};
@@ -129,7 +129,7 @@ private:
     try {
       client->async_cancel_goal(handle);
     } catch (const rclcpp_action::exceptions::UnknownGoalHandleError &) {
-      // El goal ya había terminado: no hay nada que cancelar
+      // The goal had already finished: there is nothing to cancel
     }
   }
 

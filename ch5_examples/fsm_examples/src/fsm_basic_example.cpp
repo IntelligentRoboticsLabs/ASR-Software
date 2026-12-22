@@ -1,12 +1,12 @@
 /**
  * @file fsm_basic_example.cpp
- * @brief Ejemplo 1: FSM básica con patrón switch-case - Implementación
+ * @brief Example 1: Basic FSM with the switch-case pattern - Implementation
  * 
- * Este ejemplo ilustra la implementación más simple de una FSM en ROS 2.
- * Ventajas: Directo, fácil de entender
- * Limitaciones: No implementa on_entry/on_exit, acciones pueden repetirse
+ * This example illustrates the simplest implementation of an FSM in ROS 2.
+ * Advantages: Direct, easy to understand
+ * Limitations: No on_entry/on_exit, actions may repeat
  * 
- * Basado en el Capítulo 7 del libro ASR - Sección "Patrón básico: switch-case"
+ * Based on Chapter 7 of the ASR book - Section "Basic pattern: switch-case"
  */
 
 #include "fsm_examples/fsm_basic_example.hpp"
@@ -15,31 +15,31 @@ namespace fsm_examples
 {
 
 // ============================================================================
-// IMPLEMENTACIÓN DE BasicFSMRobot
+// IMPLEMENTATION OF BasicFSMRobot
 // ============================================================================
 
 BasicFSMRobot::BasicFSMRobot() : Node("basic_fsm_robot"), current_state_(State::IDLE)
   {
-    // Suscripciones
+    // Subscriptions
     laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
       "/scan", 10,
       std::bind(&BasicFSMRobot::laser_callback, this, std::placeholders::_1));
     
-    // Publicadores
+    // Publishers
     vel_pub_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
     
-    // Timer para el ciclo de control (100ms = 10Hz)
+    // Timer for the control loop (100 ms = 10 Hz)
     timer_ = this->create_wall_timer(
       std::chrono::milliseconds(100),
       std::bind(&BasicFSMRobot::control_cycle, this));
     
-    RCLCPP_INFO(this->get_logger(), "FSM Básica iniciada en estado IDLE");
-    RCLCPP_INFO(this->get_logger(), "Presiona Space para iniciar...");
+    RCLCPP_INFO(this->get_logger(), "Basic FSM started in state IDLE");
+    RCLCPP_INFO(this->get_logger(), "Press Space to start...");
   }
 
 void BasicFSMRobot::laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg)
 {
-  // Callback de sensor: SOLO actualiza memoria, NO toma decisiones
+  // Sensor callback: ONLY updates memory, DOES NOT make decisions
   if (!msg->ranges.empty()) {
     min_distance_ = *std::min_element(msg->ranges.begin(), msg->ranges.end());
   }
@@ -47,54 +47,53 @@ void BasicFSMRobot::laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr 
 
 void BasicFSMRobot::control_cycle()
 {
-  // Este método se llama periódicamente (cada 100ms)
-  // AQUÍ es donde la FSM toma decisiones
+  // Called periodically (every 100 ms): THIS is where the FSM decides
   
   switch (current_state_) {
       case State::IDLE:
-        // Acción: detener motores (se ejecuta en cada ciclo - no ideal)
+        // Action: stop motors (runs on every cycle - not ideal)
         publish_velocity(0.0, 0.0);
         
-        // Transición: Si se presiona start, pasar a MOVING
+        // Transition: if start is pressed, move to MOVING
         if (start_button_pressed_) {
-          RCLCPP_INFO(this->get_logger(), "Transición: IDLE -> MOVING");
+          RCLCPP_INFO(this->get_logger(), "Transition: IDLE -> MOVING");
           current_state_ = State::MOVING;
           start_button_pressed_ = false;
         }
         break;
 
       case State::MOVING:
-        // Acción: avanzar (se ejecuta en cada ciclo)
+        // Action: move forward (runs on every cycle)
         publish_velocity(0.3, 0.0);
         
-        // Transición: Si detecta obstáculo, pasar a OBSTACLE_DETECTED
+        // Transition: obstacle detected -> OBSTACLE_DETECTED
         if (min_distance_ < OBSTACLE_THRESHOLD) {
           RCLCPP_WARN(this->get_logger(), 
-                      "¡Obstáculo detectado a %.2f m! Transición: MOVING -> OBSTACLE_DETECTED",
+                      "Obstacle detected at %.2f m! Transition: MOVING -> OBSTACLE_DETECTED",
                       min_distance_);
           current_state_ = State::OBSTACLE_DETECTED;
         }
         break;
 
       case State::OBSTACLE_DETECTED:
-        // Acción: frenar (se ejecuta en cada ciclo - no ideal)
+        // Action: brake (runs on every cycle - not ideal)
         publish_velocity(0.0, 0.0);
         
-        // Transición inmediata a STOPPED
-        RCLCPP_INFO(this->get_logger(), "Transición: OBSTACLE_DETECTED -> STOPPED");
+        // Immediate transition to STOPPED
+        RCLCPP_INFO(this->get_logger(), "Transition: OBSTACLE_DETECTED -> STOPPED");
         current_state_ = State::STOPPED;
         stopped_time_ = this->now();
         break;
 
       case State::STOPPED:
-        // Acción: mantenerse detenido
+        // Action: remain stopped
         publish_velocity(0.0, 0.0);
         
-        // Transición: Si el obstáculo desaparece después de 2 segundos, volver a MOVING
+        // Transition: if the obstacle disappears after 2 seconds, back to MOVING
         auto elapsed = (this->now() - stopped_time_).seconds();
         if (min_distance_ > OBSTACLE_THRESHOLD && elapsed > 2.0) {
           RCLCPP_INFO(this->get_logger(), 
-                      "Obstáculo despejado. Transición: STOPPED -> MOVING");
+                      "Obstacle cleared. Transition: STOPPED -> MOVING");
           current_state_ = State::MOVING;
         }
         break;
@@ -115,7 +114,7 @@ void BasicFSMRobot::simulate_start_button()
 }
 
 // ============================================================================
-// IMPLEMENTACIÓN DE SimulatedInput
+// IMPLEMENTATION OF SimulatedInput
 // ============================================================================
 
 SimulatedInput::SimulatedInput(std::shared_ptr<BasicFSMRobot> robot) 
@@ -124,7 +123,7 @@ SimulatedInput::SimulatedInput(std::shared_ptr<BasicFSMRobot> robot)
   timer_ = this->create_wall_timer(
     std::chrono::seconds(5),
     [this]() { 
-      RCLCPP_INFO(this->get_logger(), "Simulando presión de botón START...");
+      RCLCPP_INFO(this->get_logger(), "Simulating START button press...");
       robot_->simulate_start_button();
       timer_->cancel();
     });
@@ -150,24 +149,24 @@ int main(int argc, char** argv)
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "EJEMPLO 1: FSM con patrón switch-case");
+              "EXAMPLE 1: FSM with the switch-case pattern");
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "Este nodo simula un robot que:");
+              "This node simulates a robot that:");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "  - Comienza en IDLE");
+              "  - Starts in IDLE");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "  - Avanza al detectar 'start'");
+              "  - Moves forward on 'start'");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "  - Se detiene ante obstáculos");
+              "  - Stops at obstacles");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "  - Retoma movimiento cuando se despeja");
+              "  - Resumes moving when the way is clear");
   RCLCPP_INFO(robot_node->get_logger(), " ");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "Limitación: Las acciones se repiten en cada ciclo");
+              "Limitation: Actions repeat on every cycle");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "(no hay on_entry/on_exit)");
+              "(there is no on_entry/on_exit)");
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");
   

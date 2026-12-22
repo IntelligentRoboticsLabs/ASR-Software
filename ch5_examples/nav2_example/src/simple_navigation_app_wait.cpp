@@ -17,70 +17,70 @@
 SimpleNavigationAppWait::SimpleNavigationAppWait()
 : Node("simple_navigation_app_wait")
 {
-    // 1. Composición: La aplicación TIENE UN NavigationClient
-    //    Úso de 'this': Pasamos el puntero del nodo directamente
-    //    - Seguro porque el cliente es miembro del nodo (mismo ciclo de vida)
-    //    - No podemos usar shared_from_this() en el constructor
+    // 1. Composition: the app HAS A NavigationClient
+    //    Passing 'this': we pass the node pointer directly
+    //    - Safe because the client lives in the node (same lifetime)
+    //    - shared_from_this() cannot be used in the constructor
     nav_client_ = std::make_shared<NavigationClient>(this);
     
-    RCLCPP_INFO(get_logger(), "=== Aplicación de navegación BLOQUEANTE iniciada ===");
+    RCLCPP_INFO(get_logger(), "=== BLOCKING navigation application started ===");
     
-    // 2. FASE 1: Verificar disponibilidad de Nav2
-    RCLCPP_INFO(get_logger(), "Esperando a que Nav2 esté disponible...");
+    // 2. PHASE 1: Check that Nav2 is available
+    RCLCPP_INFO(get_logger(), "Waiting for Nav2 to be available...");
     if (!nav_client_->wait_until_ready(std::chrono::seconds(10))) {
-      RCLCPP_ERROR(get_logger(), "Nav2 no disponible tras 10 segundos");
+      RCLCPP_ERROR(get_logger(), "Nav2 not available after 10 seconds");
       return;
     }
-    RCLCPP_INFO(get_logger(), "✓ Nav2 disponible");
+    RCLCPP_INFO(get_logger(), "✓ Nav2 available");
     
-    // 3. Definir secuencia de waypoints
-    // Patrón: Lista de poses que el robot visitará en orden
+    // 3. Define the waypoint sequence
+    // Pattern: list of poses the robot will visit in order
     std::vector<std::tuple<double, double, double>> waypoints = {
       {6.0, -2.0, 0.0},      // Waypoint 1: (x, y, yaw)
       {3.7, 0.7, 1.57},      // Waypoint 2
       {-5.5, 0.0, 3.14},      // Waypoint 3
-      {0.0, 0.0, 0.0}        // Waypoint 4: volver al origen
+      {0.0, 0.0, 0.0}        // Waypoint 4: back to the origin
     };
     
-    RCLCPP_INFO(get_logger(), "Navegando por %zu waypoints...", waypoints.size());
+    RCLCPP_INFO(get_logger(), "Navigating through %zu waypoints...", waypoints.size());
     
-    // 4. FASE 2-4: Iterar por waypoints usando wait_for_navigation_result()
-    // Patrón BLOQUEANTE SIMPLE: enviar -> esperar -> procesar -> siguiente
+    // 4. PHASES 2-4: Iterate over the waypoints using wait_for_navigation_result()
+    // SIMPLE BLOCKING pattern: send -> wait -> process -> next
     for (size_t i = 0; i < waypoints.size(); i++) {
       auto [x, y, yaw] = waypoints[i];
       
-      // Crear objetivo
+      // Create the goal
       auto goal = nav_client_->create_pose_stamped(x, y, yaw);
       
       RCLCPP_INFO(get_logger(), 
-                  "\n[Waypoint %zu/%zu] Navegando a (%.2f, %.2f, %.2f rad)...",
+                  "\n[Waypoint %zu/%zu] Navigating to (%.2f, %.2f, %.2f rad)...",
                   i + 1, waypoints.size(), x, y, yaw);
       
-      // Enviar objetivo con un tiempo máximo (tiempo del robot) de 300 s
-      // (si hubiera un goal anterior en curso, se cancela)
+      // Send the goal with a maximum time (robot time) of 300 s
+      // (if an earlier goal were in progress, it is canceled)
       nav_client_->start_navigation(goal, 300.0);
       
-      // CLAVE: Esperar BLOQUEANDO hasta que termine
-      // wait_for_navigation_result() internamente procesa callbacks y verifica estado
-      // Retorna: true si éxito, false si falló/timeout/cancelado
+      // KEY: BLOCKING wait until it finishes
+      // wait_for_navigation_result() internally processes callbacks and checks the state
+      // Returns: true on success, false if it failed/timed out/was canceled
       bool success = nav_client_->wait_for_navigation_result();
       
-      // Procesar resultado
+      // Process the result
       if (success) {
         RCLCPP_INFO(get_logger(), 
-                    "✓ Waypoint %zu completado con ÉXITO",
+                    "✓ Waypoint %zu completed SUCCESSFULLY",
                     i + 1);
       } else {
         RCLCPP_ERROR(get_logger(), 
-                     "✗ Waypoint %zu FALLÓ (%s)",
+                     "✗ Waypoint %zu FAILED (%s)",
                      i + 1, to_string(nav_client_->get_navigation_state()));
-        RCLCPP_ERROR(get_logger(), "Abortando secuencia de navegación");
-        return;  // Salir si falla algún waypoint
+        RCLCPP_ERROR(get_logger(), "Aborting navigation sequence");
+        return;  // Exit if any waypoint fails
       }
     }
     
-    // 5. Secuencia completada exitosamente
+    // 5. Sequence completed successfully
     RCLCPP_INFO(get_logger(), 
-                "\n=== ✓ Secuencia completa exitosa: %zu/%zu waypoints ===",
+                "\n=== ✓ Sequence completed successfully: %zu/%zu waypoints ===",
                 waypoints.size(), waypoints.size());
 }

@@ -1,20 +1,20 @@
-# BT Examples - Ejemplos de Behavior Trees para ASR
+# BT Examples - Behavior Tree examples for ASR
 
-Este paquete contiene ejemplos progresivos de implementación de Behavior Trees en ROS 2, diseñados para complementar el **Capítulo 8** del libro ASR y la **Práctica 5**.
+This package contains progressive examples of Behavior Tree implementation in ROS 2, designed to complement **Chapter 8** of the ASR book and **Lab 5**.
 
-> **📌 Nota importante**: El código de estos ejemplos está alineado con los fragmentos de código que aparecen en el libro (Capítulo 8 y Práctica 5). Los patrones, comentarios y estructura siguen exactamente los presentados en el material teórico para facilitar el seguimiento en clase:
-> - **Bump-and-Go**: Práctica 5, secciones 5.3.6 y 5.3.7 (Ejemplo completo con puertos y blackboard)
-> - **Drink Order**: Ejemplo básico de HRI con TTS y STT usando simple_hri
+> **📌 Important note**: The code in these examples is aligned with the code snippets that appear in the book (Chapter 8 and Lab 5). The patterns, comments, and structure follow exactly those presented in the theoretical material, to make them easy to follow in class:
+> - **Bump-and-Go**: Lab 5, sections 5.3.6 and 5.3.7 (Complete example with ports and blackboard)
+> - **Drink Order**: Basic HRI example with TTS and STT using simple_hri
 
-## � Requisitos previos
+## � Prerequisites
 
-Este paquete requiere:
-- **BehaviorTree.CPP** (v4): se instala con `rosdep` (`ros-jazzy-behaviortree-cpp`)
-- **simple_hri** - Escuchar y hablar (acciones), extraer información (servicio)
+This package requires:
+- **BehaviorTree.CPP** (v4): installed with `rosdep` (`ros-jazzy-behaviortree-cpp`)
+- **simple_hri** - Listening and speaking (actions), extracting information (service)
 
-La instalación (rosdep, `vcs import < thirdparty.repos`, entorno virtual de Python) está
-en el [README del repositorio](../../README.md). Para compilar solo este paquete y lo que
-necesita:
+The installation (rosdep, `vcs import < thirdparty.repos`, Python virtual environment) is
+described in the [repository README](../../README.md). To build only this package and what
+it needs:
 
 ```bash
 cd ~/asr_ws
@@ -24,83 +24,83 @@ source install/setup.bash
 
 ## 🚀 Quick Start
 
-### Bump-and-Go (Navegación reactiva con obstáculos)
+### Bump-and-Go (Reactive navigation with obstacles)
 
 ```bash
-# Ejecutar con launch file
+# Run with the launch file
 ros2 launch bt_examples bumpandgo_bt_example.launch.py
 
-# Ver argumentos disponibles
+# Show the available arguments
 ros2 launch bt_examples bumpandgo_bt_example.launch.py --show-args
 ```
 
-### Drink Order (Interacción básica HRI)
+### Drink Order (Basic HRI interaction)
 
 ```bash
-# Asegúrate de que simple_hri esté ejecutándose (acciones de escuchar/hablar y servicios)
-ros2 launch simple_hri simple_hri.launch.py
+# Make sure simple_hri is running (listen/speak actions and services)
+ros2 launch simple_hri simple_hri.launch.py language:=en
 
-# En otra terminal, ejecuta el ejemplo
+# In another terminal, run the example
 ros2 launch bt_examples drink_order_bt_example.launch.py
 ```
 
 ---
 
-## 📚 Relación con el material teórico
+## 📚 Relation to the theoretical material
 
-Este ejemplo ilustra conceptos específicos del Capítulo 8:
+This example illustrates specific concepts from Chapter 8:
 
-- **Blackboard y puertos**: Comunicación entre nodos sin acoplamiento directo
-- **Nodos de control**: Fallback, Sequence, Retry, Timeout
-- **Nodos de acción**: StatefulActionNode con ciclo de vida onStart/onRunning/onHalted
-- **Nodos de condición**: ConditionNode para verificar precondiciones
-- **Tres patrones de comunicación**: datos globales, conexión directa entre nodos, parámetros configurables
+- **Blackboard and ports**: Communication between nodes without direct coupling
+- **Control nodes**: Fallback, Sequence, Retry, Timeout
+- **Action nodes**: StatefulActionNode with the onStart/onRunning/onHalted lifecycle
+- **Condition nodes**: ConditionNode to check preconditions
+- **Three communication patterns**: global data, direct connection between nodes, configurable parameters
 
-## 🎯 Objetivo pedagógico
+## 🎯 Teaching goal
 
-Mostrar un **Behavior Tree completo** que combina:
+Show a **complete Behavior Tree** that combines:
 
-1. Navegación reactiva hacia un objetivo
-2. Detección de obstáculos mediante sensores
-3. Recuperación automática (backup + spin)
-4. Uso de puertos para comunicación explícita entre nodos
-5. Parámetros configurables con valores por defecto
+1. Reactive navigation towards a goal
+2. Obstacle detection with sensors
+3. Automatic recovery (backup + spin)
+4. Use of ports for explicit communication between nodes
+5. Configurable parameters with default values
 
 ---
 
-## 📦 Contenido del paquete
+## 📦 Package contents
 
-### Estructura del código
+### Code structure
 
 ```
 bt_examples/
-├── include/bt_examples/         # Headers de nodos personalizados
-│   ├── is_obstacle_near_condition.hpp    # Condición: detecta obstáculos
-│   ├── has_goal_condition.hpp            # Condición: verifica objetivo
-│   ├── backup_action.hpp                 # Acción: retroceder
-│   ├── spin_action.hpp                   # Acción: girar
-│   ├── move_towards_goal_action.hpp      # Acción: navegar
-│   ├── abort_mission_action.hpp          # Acción: abortar misión
-│   ├── say_text_action.hpp               # Acción: TTS (HRI)
-│   └── listen_text_action.hpp            # Acción: ASR (HRI)
+├── include/bt_examples/         # Headers of the custom nodes
+│   ├── is_obstacle_near_condition.hpp    # Condition: detects obstacles
+│   ├── has_goal_condition.hpp            # Condition: checks the goal
+│   ├── backup_action.hpp                 # Action: back up
+│   ├── spin_action.hpp                   # Action: spin
+│   ├── move_towards_goal_action.hpp      # Action: navigate
+│   ├── abort_mission_action.hpp          # Action: abort the mission
+│   ├── say_text_action.hpp               # Action: TTS (HRI)
+│   └── listen_text_action.hpp            # Action: ASR (HRI)
 ├── src/
-│   ├── bumpandgo_bt_example.cpp          # Programa principal bump-and-go
-│   └── drink_order_bt_example.cpp        # Programa principal HRI
+│   ├── bumpandgo_bt_example.cpp          # Bump-and-go main program
+│   └── drink_order_bt_example.cpp        # HRI main program
 ├── config/
-│   ├── bumpandgo_tree.xml                # Definición del árbol bump-and-go
-│   └── drink_order_tree.xml              # Definición del árbol HRI
+│   ├── bumpandgo_tree.xml                # Bump-and-go tree definition
+│   └── drink_order_tree.xml              # HRI tree definition
 └── launch/
-    ├── bumpandgo_bt_example.launch.py    # Launch file bump-and-go
-    └── drink_order_bt_example.launch.py  # Launch file HRI
+    ├── bumpandgo_bt_example.launch.py    # Bump-and-go launch file
+    └── drink_order_bt_example.launch.py  # HRI launch file
 ```
 
-### Ejemplo: Bump-and-Go
+### Example: Bump-and-Go
 
-**Archivo**: `bumpandgo_bt_example.cpp`
+**File**: `bumpandgo_bt_example.cpp`
 
-**Descripción**: Implementación completa de bump-and-go usando Behavior Trees. El robot navega hacia un objetivo mientras monitoriza obstáculos. Si detecta un obstáculo cercano, ejecuta una maniobra de recuperación (retroceder + girar) antes de reintentar la navegación.
+**Description**: Complete bump-and-go implementation using Behavior Trees. The robot navigates towards a goal while monitoring obstacles. If it detects a nearby obstacle, it performs a recovery maneuver (back up + spin) before retrying the navigation.
 
-**Arquitectura del árbol**:
+**Tree architecture**:
 ```
 Fallback (SafetyPriority)
 ├─ Sequence (ObstacleRecovery)
@@ -116,174 +116,175 @@ Fallback (SafetyPriority)
 └─ AbortMission
 ```
 
-**Patrones de comunicación mediante blackboard**:
+**Communication patterns through the blackboard**:
 
-1. **Datos globales de misión**: 
-   - El programa principal establece `goal_x`, `goal_y`, `goal_theta` en el blackboard global
-   - `MoveTowardsGoal` lee estos valores para navegar
+1. **Global mission data**: 
+   - The main program sets `goal_x`, `goal_y`, `goal_theta` in the global blackboard
+   - `MoveTowardsGoal` reads these values to navigate
 
-2. **Conexión directa entre nodos**:
-   - `IsObstacleNear` escribe `obstacle_distance` (OutputPort)
-   - `BackUp` y `Spin` leen `obstacle_distance` (InputPort)
-   - Comunicación explícita: distancia fluye desde sensor a actuadores
+2. **Direct connection between nodes**:
+   - `IsObstacleNear` writes `obstacle_distance` (OutputPort)
+   - `BackUp` and `Spin` read `obstacle_distance` (InputPort)
+   - Explicit communication: the distance flows from the sensor to the actuators
 
-3. **Parámetros configurables**:
-   - `threshold=0.5`: distancia para considerar obstáculo cercano
-   - `base_distance=0.3`: distancia mínima de retroceso
-   - `base_angle=1.57`: ángulo base de giro (90°)
+3. **Configurable parameters**:
+   - `threshold=0.5`: distance to consider an obstacle nearby
+   - `base_distance=0.3`: minimum backup distance
+   - `base_angle=1.57`: base spin angle (90°)
 
-**Ejecución**:
+**Running it**:
 ```bash
 ros2 launch bt_examples bumpandgo_bt_example.launch.py
 ```
 
-**Comportamiento observable**:
-- El robot se mueve hacia el objetivo (5, 3) en el mapa
-- Si detecta un obstáculo a menos de 0.5m:
-  - Retrocede proporcionalmente a la distancia
-  - Gira 180° si obstáculo < 0.3m, sino 90°
-  - Reintenta la navegación
-- Si falla 3 veces, aborta la misión
+**Observable behavior**:
+- The robot moves towards the goal (5, 3) on the map
+- If it detects an obstacle closer than 0.5m:
+  - It backs up in proportion to the distance
+  - It spins 180° if the obstacle is < 0.3m, otherwise 90°
+  - It retries the navigation
+- If it fails 3 times, it aborts the mission
 
 ---
 
-### Ejemplo: Drink Order (HRI Básico)
+### Example: Drink Order (Basic HRI)
 
-**Archivo**: `drink_order_bt_example.cpp`
+**File**: `drink_order_bt_example.cpp`
 
-**Descripción**: Ejemplo simple de interacción humano-robot usando Behavior Trees con capacidades de TTS (Text-To-Speech) y STT (Speech-To-Text). El robot pregunta a la persona qué quiere beber, escucha la respuesta, y repite lo que ha entendido.
+**Description**: Simple human-robot interaction example using Behavior Trees with TTS (Text-To-Speech) and STT (Speech-To-Text) capabilities. The robot asks the person what they would like to drink, listens to the answer, and repeats what it understood.
 
-**Arquitectura del árbol**:
+**Tree architecture**:
 ```
 Sequence (DrinkOrderSequence)
-├─ SayText (text="¿Qué quieres beber?")
+├─ SayText (text="What would you like to drink?")
 ├─ ListenText → {full_text}
-├─ ExtractInfo (interest="bebida", full_text={full_text}) → {drink_order}
-└─ SayText (text="Has dicho que quieres {drink_order}. Perfecto.")
+├─ ExtractInfo (interest="drink", full_text={full_text}) → {drink_order}
+└─ SayText (text="You said you want {drink_order}. Perfect.")
 ```
 
-**Comunicación mediante blackboard**:
-- Los textos y el interés están definidos directamente en el XML para facilitar su modificación
-- Primer `SayText` dice el texto especificado en el XML
-- `ListenText` escribe el texto completo reconocido en `full_text` (OutputPort)
-- `ExtractInfo` lee el interés ("bebida") y `full_text`, extrae la información relevante escribiéndola en `drink_order` (InputPorts → OutputPort)
-- Segundo `SayText` usa una plantilla con `{drink_order}` que se sustituye automáticamente con el valor del blackboard
+**Communication through the blackboard**:
+- The texts and the interest are defined directly in the XML so that they are easy to modify
+- The first `SayText` says the text specified in the XML
+- `ListenText` writes the full recognized text to `full_text` (OutputPort)
+- `ExtractInfo` reads the interest ("drink") and `full_text`, and extracts the relevant information, writing it to `drink_order` (InputPorts → OutputPort)
+- The second `SayText` uses a template with `{drink_order}`, which is automatically replaced with the value from the blackboard
 
-**Ejecución**:
+**Running it**:
 ```bash
-# Terminal 1: lanzar simple_hri (todo local y gratis, en español)
-ros2 launch simple_hri simple_hri.launch.py
+# Terminal 1: launch simple_hri (all local and free, in English)
+ros2 launch simple_hri simple_hri.launch.py language:=en
 
-# Terminal 2: ejecutar el ejemplo (variante con HRIClient)
+# Terminal 2: run the example (variant with HRIClient)
 ros2 launch bt_examples drink_order_bt_example.launch.py
-# o la variante con los nodos que usan directamente las acciones/servicios
+# or the variant with the nodes that use the actions/services directly
 ros2 run bt_examples drink_order_bt_example
 ```
 
-**Comportamiento observable**:
-1. El robot dice: "¿Qué quieres beber?"
-2. El robot activa el micrófono y espera que hables
-3. Dices, por ejemplo: "Quiero un café con leche, por favor"
-4. El sistema extrae la información relevante: "café con leche"
-5. El robot responde: "Has dicho que quieres café con leche. Perfecto."
+**Observable behavior**:
+1. The robot says: "What would you like to drink?"
+2. The robot turns on the microphone and waits for you to speak
+3. You say, for example: "I'd like a coffee with milk, please"
+4. The system extracts the relevant information: "coffee with milk"
+5. The robot answers: "You said you want coffee with milk. Perfect."
 
-**Nodos HRI personalizados**:
+**Custom HRI nodes**:
 
-En `simple_hri`, escuchar y hablar son **acciones** (duran segundos, dan *feedback*, se
-pueden cancelar y hablar termina cuando el audio termina de verdad); extraer información
-es un **servicio** (una consulta sobre el texto escuchado). Hay dos variantes de cada nodo:
+In `simple_hri`, listening and speaking are **actions** (they take seconds, provide
+*feedback*, can be canceled, and speaking ends when the audio has actually finished);
+extracting information is a **service** (a query about the listened text). There are two
+variants of each node:
 
-- `SayText`, `ListenText`, `ExtractInfo`: usan directamente la acción o el servicio
-  (`ActionCall` de `hri_client` sigue el goal sin bloquear).
-- `SayTextClient`, `ListenTextClient`, `ExtractInfoClient`: usan `HRIClient`, compartido
-  en la blackboard (`hri_client`). Mismo contrato que `NavigationClient`.
+- `SayText`, `ListenText`, `ExtractInfo`: use the action or the service directly
+  (`ActionCall` from `hri_client` tracks the goal without blocking).
+- `SayTextClient`, `ListenTextClient`, `ExtractInfoClient`: use `HRIClient`, shared
+  through the blackboard (`hri_client`). Same contract as `NavigationClient`.
 
-En ambas, `onStart()` lanza la operación, `onRunning()` consulta si ha terminado y
-`onHalted()` la **cancela** (el robot deja de hablar o de grabar si el árbol interrumpe
-la rama, p. ej. con un `Timeout`).
+In both, `onStart()` launches the operation, `onRunning()` checks whether it has finished,
+and `onHalted()` **cancels** it (the robot stops speaking or recording if the tree
+interrupts the branch, e.g., with a `Timeout`).
 
-#### SayText / SayTextClient (Acción)
-- **Puertos de entrada**: `text` (string, admite plantillas `{variable}`); `timeout`
-  (solo la variante Client, segundos, `0` = sin límite)
-- **Interfaz**: acción `/tts_action` (`simple_hri_interfaces/action/Say`)
-- **Resultado**: SUCCESS cuando el audio termina; FAILURE si falla o se agota el tiempo
+#### SayText / SayTextClient (Action)
+- **Input ports**: `text` (string, supports `{variable}` templates); `timeout`
+  (Client variant only, seconds, `0` = no limit)
+- **Interface**: `/tts_action` action (`simple_hri_interfaces/action/Say`)
+- **Result**: SUCCESS when the audio ends; FAILURE if it fails or times out
 
-#### ListenText / ListenTextClient (Acción)
-- **Puerto de entrada**: `max_wait` (double, por defecto 10) - segundos para que la persona
-  **empiece** a hablar (lo aplica el servidor)
-- **Puerto de salida**: `recognized_text` (string) - texto transcrito
-- **Interfaz**: acción `/stt_action` (`simple_hri_interfaces/action/Listen`)
-- **Resultado**: SUCCESS con el texto; FAILURE si nadie habla (timeout) o falla
+#### ListenText / ListenTextClient (Action)
+- **Input port**: `max_wait` (double, default 10) - seconds for the person to
+  **start** speaking (applied by the server)
+- **Output port**: `recognized_text` (string) - transcribed text
+- **Interface**: `/stt_action` action (`simple_hri_interfaces/action/Listen`)
+- **Result**: SUCCESS with the text; FAILURE if nobody speaks (timeout) or it fails
 
-#### ExtractInfo / ExtractInfoClient (Acción)
-- **Puertos de entrada**: `interest` (string, categoría: "bebida", "nombre"...) y
-  `full_text` (string, texto de ListenText); `timeout` (solo Client, por defecto 30 s)
-- **Puerto de salida**: `extracted_info` (string) - valores separados por `;`
-  (`formatText` los convierte en "agua y café" al decirlos)
-- **Interfaz**: servicio `/extract_service` (`simple_hri_interfaces/srv/Extract`). No
-  graba audio: trabaja sobre el texto
-- **Resultado**: SUCCESS con la información; FAILURE si no hay nada de esa categoría
-  (`NONE`), falla o se agota el tiempo
+#### ExtractInfo / ExtractInfoClient (Action)
+- **Input ports**: `interest` (string, category: "drink", "name"...) and
+  `full_text` (string, text from ListenText); `timeout` (Client only, default 30 s)
+- **Output port**: `extracted_info` (string) - values separated by `;`
+  (`formatText` turns them into "water and coffee" when saying them)
+- **Interface**: `/extract_service` service (`simple_hri_interfaces/srv/Extract`). It
+  does not record audio: it works on the text
+- **Result**: SUCCESS with the information; FAILURE if there is nothing of that category
+  (`NONE`), it fails, or it times out
 
-**Por qué usar ExtractInfo:**
-En una conversación real, el usuario no dice solo "agua", sino frases como:
-- "Quiero un café con leche, por favor"
-- "Me gustaría tomar un té verde"
-- "Pues no sé, quizás agua con gas"
+**Why use ExtractInfo:**
+In a real conversation, the user does not just say "water", but sentences such as:
+- "I'd like a coffee with milk, please"
+- "I would like to have a green tea"
+- "Well, I don't know, maybe sparkling water"
 
-ExtractInfo procesa estas frases complejas y extrae únicamente la información relevante según el **interest** especificado (en este caso "bebida"), haciendo la interacción más natural y robusta.
+ExtractInfo processes these complex sentences and extracts only the relevant information according to the specified **interest** (in this case "drink"), making the interaction more natural and robust.
 
-**Requisitos adicionales**:
-- Paquete `simple_hri` instalado y ejecutándose
-- Micrófono y altavoces funcionales
-- Con `backend:=local` (por defecto) no hace falta ninguna clave: los modelos se descargan
-  la primera vez. Con `backend:=cloud`, `OPENAI_API_KEY` y `GOOGLE_APPLICATION_CREDENTIALS`
-- Categorías que **no se solapen** al extraer varias de una misma frase: "comida"
-  también incluye el postre; mejor "plato" y "postre"
+**Additional requirements**:
+- `simple_hri` package installed and running
+- Working microphone and speakers
+- With `backend:=local` (the default), no key is needed: the models are downloaded
+  the first time. With `backend:=cloud`, `OPENAI_API_KEY` and `GOOGLE_APPLICATION_CREDENTIALS`
+- Categories that **do not overlap** when extracting several from the same sentence: "food"
+  also includes dessert; better "main course" and "dessert"
 
 ---
 
-## 🔍 Detalles técnicos
+## 🔍 Technical details
 
-### Nodos personalizados
+### Custom nodes
 
-#### IsObstacleNear (Condición)
-- **Entrada**: topic `/scan` (LaserScan)
-- **Puerto de salida**: `obstacle_distance` (double)
-- **Puerto de entrada**: `threshold` (double, default=0.5)
-- **Lógica**: Busca distancia mínima en el scan, escribe al blackboard, retorna SUCCESS si distancia < threshold
+#### IsObstacleNear (Condition)
+- **Input**: `/scan` topic (LaserScan)
+- **Output port**: `obstacle_distance` (double)
+- **Input port**: `threshold` (double, default=0.5)
+- **Logic**: Finds the minimum distance in the scan, writes it to the blackboard, returns SUCCESS if distance < threshold
 
-#### BackUp (Acción)
-- **Puertos de entrada**: `obstacle_distance`, `base_distance`
-- **Salida**: `/cmd_vel` (Twist)
-- **Lógica**: Retrocede `max(base_distance, obstacle_dist + 0.2)` metros a -0.2 m/s
+#### BackUp (Action)
+- **Input ports**: `obstacle_distance`, `base_distance`
+- **Output**: `/cmd_vel` (Twist)
+- **Logic**: Backs up `max(base_distance, obstacle_dist + 0.2)` meters at -0.2 m/s
 
-#### Spin (Acción)
-- **Puertos de entrada**: `obstacle_distance`, `base_angle`
-- **Salida**: `/cmd_vel` (Twist)
-- **Lógica**: Gira 180° si obstáculo < 0.3m, sino usa `base_angle`
+#### Spin (Action)
+- **Input ports**: `obstacle_distance`, `base_angle`
+- **Output**: `/cmd_vel` (Twist)
+- **Logic**: Spins 180° if the obstacle is < 0.3m, otherwise uses `base_angle`
 
-#### MoveTowardsGoal (Acción)
-- **Puertos de entrada**: `goal_x`, `goal_y`, `goal_theta`
-- **TF**: lee transform `map → base_link`
-- **Salida**: `/cmd_vel` (Twist)
-- **Lógica**: Control proporcional simple hacia el objetivo
+#### MoveTowardsGoal (Action)
+- **Input ports**: `goal_x`, `goal_y`, `goal_theta`
+- **TF**: reads the `map → base_link` transform
+- **Output**: `/cmd_vel` (Twist)
+- **Logic**: Simple proportional control towards the goal
 
-### Ciclo de vida de nodos
+### Node lifecycle
 
 **StatefulActionNode** (BackUp, Spin, MoveTowardsGoal):
-- `onStart()`: Inicializa, lee parámetros del blackboard, retorna RUNNING
-- `onRunning()`: Ejecuta lógica, retorna RUNNING o SUCCESS/FAILURE
-- `onHalted()`: Limpieza si el nodo es interrumpido
+- `onStart()`: Initializes, reads parameters from the blackboard, returns RUNNING
+- `onRunning()`: Runs the logic, returns RUNNING or SUCCESS/FAILURE
+- `onHalted()`: Cleanup if the node is interrupted
 
 **ConditionNode** (IsObstacleNear, HasGoal):
-- `tick()`: Evalúa condición, retorna SUCCESS/FAILURE inmediatamente
+- `tick()`: Evaluates the condition, returns SUCCESS/FAILURE immediately
 
 ---
 
-## 🔧 Configuración
+## 🔧 Configuration
 
-### Argumentos del launch file
+### Launch file arguments
 
 ```bash
 ros2 launch bt_examples bumpandgo_bt_example.launch.py \
@@ -292,91 +293,91 @@ ros2 launch bt_examples bumpandgo_bt_example.launch.py \
   goal_y:=3.0
 ```
 
-### Modificar el árbol BT
+### Modifying the BT
 
-Edita `config/bumpandgo_tree.xml` para:
-- Cambiar umbrales: `threshold="0.5"`
-- Ajustar reintentos: `num_attempts="3"`
-- Modificar timeout: `msec="120000"`
+Edit `config/bumpandgo_tree.xml` to:
+- Change thresholds: `threshold="0.5"`
+- Adjust retries: `num_attempts="3"`
+- Modify the timeout: `msec="120000"`
 
 ---
 
-## 📖 Referencias
+## 📖 References
 
-- **Capítulo 8**: Behavior Trees (teoría completa)
-- **Práctica 5, sección 5.3**: Implementación con BehaviorTree.CPP
+- **Chapter 8**: Behavior Trees (complete theory)
+- **Lab 5, section 5.3**: Implementation with BehaviorTree.CPP
 - **BehaviorTree.CPP**: https://www.behaviortree.dev/
 
 ---
 
-## ⚠️ Requisitos
+## ⚠️ Requirements
 
-- ROS 2 Humble o superior
+- ROS 2 Humble or later
 - BehaviorTree.CPP v3
 - TF2
-- Sensor Laser (`/scan` topic) - para bump-and-go
-- simple_hri - para el ejemplo de HRI
+- Laser sensor (`/scan` topic) - for bump-and-go
+- simple_hri - for the HRI example
 
 ### Troubleshooting
 
 **Error: "Extract service not available"** (drink order)
 ```bash
-# Verificar que el servicio extract esté ejecutándose
+# Check that the extract service is running
 ros2 service list | grep -E "(extract|yesno)"
 
-# Iniciar simple_hri si no está activo (espera a los mensajes "ready": carga modelos)
-ros2 launch simple_hri simple_hri.launch.py
+# Start simple_hri if it is not running (wait for the "ready" messages: it loads models)
+ros2 launch simple_hri simple_hri.launch.py language:=en
 ```
 
 **Error: "TF transform not available"** (bump-and-go)
 ```bash
-# Verificar que el transform map → base_link está disponible  
+# Check that the map → base_link transform is available  
 ros2 run tf2_ros tf2_echo map base_link
 ```
 
-**El árbol no se carga**
+**The tree does not load**
 ```bash
-# Verificar path al XML
+# Check the path to the XML
 ros2 run bt_examples bumpandgo_bt_example
-# Error esperado: "Cannot find file: ..."
+# Expected error: "Cannot find file: ..."
 ```
 
-**No detecta obstáculos** (bump-and-go)
+**Obstacles are not detected** (bump-and-go)
 ```bash
-# Verificar que el topic scan exista
+# Check that the scan topic exists
 ros2 topic list | grep scan
 ros2 topic echo /scan --once
 ```
 
 **Error: "TTS/Listen action server not available"** (drink order)
 ```bash
-# Verificar que simple_hri esté ejecutándose
+# Check that simple_hri is running
 ros2 action list   # /stt_action, /tts_action
 
-# Iniciar simple_hri si no está activo
-ros2 launch simple_hri simple_hri.launch.py
+# Start simple_hri if it is not running
+ros2 launch simple_hri simple_hri.launch.py language:=en
 ```
 
-**No se reconoce la voz** (drink order)
+**Speech is not recognized** (drink order)
 ```bash
-# Verificar micrófono
+# Check the microphone
 arecord -l
 
-# Probar STT y TTS directamente
+# Test STT and TTS directly
 ros2 action send_goal /stt_action simple_hri_interfaces/action/Listen "{max_wait: 8.0}"
-ros2 action send_goal /tts_action simple_hri_interfaces/action/Say "{text: 'Hola'}"
+ros2 action send_goal /tts_action simple_hri_interfaces/action/Say "{text: 'Hello'}"
 ```
 
 ---
 
-## 🎓 Notas pedagógicas
+## 🎓 Teaching notes
 
-Este ejemplo demuestra:
+This example demonstrates:
 
-1. **Separación de responsabilidades**: Cada nodo tiene una única función clara
-2. **Reutilización**: Los nodos pueden usarse en diferentes árboles
-3. **Composición jerárquica**: El árbol expresa prioridades de forma legible
-4. **Comunicación explícita**: Los puertos hacen visible el flujo de datos
-5. **Validación temprana**: BehaviorTree.CPP verifica tipos y conexiones al cargar el XML
+1. **Separation of responsibilities**: Each node has a single, clear function
+2. **Reuse**: The nodes can be used in different trees
+3. **Hierarchical composition**: The tree expresses priorities in a readable way
+4. **Explicit communication**: The ports make the data flow visible
+5. **Early validation**: BehaviorTree.CPP checks types and connections when loading the XML
 
-Comparar con una FSM equivalente (práctica 4) permite apreciar las ventajas de los BT en tareas complejas con múltiples condiciones concurrentes.
+Comparing with an equivalent FSM (Lab 4) shows the advantages of BTs in complex tasks with multiple concurrent conditions.

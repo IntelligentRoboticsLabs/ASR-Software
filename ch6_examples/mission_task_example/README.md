@@ -1,45 +1,45 @@
 # mission_task_example
 
-Ejemplo de la arquitectura Misión-Tarea-Capacidad: una **máquina de estados (FSM)** coordina
-la misión y cada **tarea** es un *lifecycle node* que ejecuta un **behavior tree** definido
-en XML.
+Example of the Mission-Task-Capability architecture: a **state machine (FSM)** coordinates
+the mission and each **task** is a *lifecycle node* that executes a **behavior tree** defined
+in XML.
 
-## Componentes
+## Components
 
-| Clase | Fichero | Papel |
+| Class | File | Role |
 | --- | --- | --- |
-| `TaskLifecycleNode` | `task_lifecycle_node.hpp/.cpp` | Base de las tareas: implementa los callbacks del ciclo de vida (`on_configure`, `on_activate`, `on_deactivate`, `on_cleanup`, `on_shutdown`) y un timer que llama a `do_task_work()` mientras el nodo está activo (patrón *template method*). |
-| `BTTaskNode` | `bt_task_node.hpp/.cpp` | Tarea genérica que ejecuta el BT cuyo XML recibe en el parámetro `bt_xml_file`. Carga el árbol la primera vez (`createTreeFromFile`) y le da un `tickOnce()` en cada ciclo. Los nodos BT que usan ROS (los del capítulo 6, `NavigationClient`, `HRIClient`) necesitan un `rclcpp::Node` normal, y un *lifecycle node* no lo es: por eso, como el BT Navigator de Nav2, la tarea crea al configurarse un nodo auxiliar propio (`<tarea>_bt`, por ejemplo `task_a_node_bt`), lo pone en el blackboard como `"node"`, lo hace girar (`spin_all()`) antes de cada tick y lo destruye al limpiarse. Los nodos BT propios se registran con `get_factory()` antes de configurar la tarea. |
-| `MissionExecutor` | `mission_executor.hpp/.cpp` | FSM de la misión. Crea su propio timer a 10 Hz que llama a `update()`; al entrar en el estado de una tarea la configura y la activa, y cuando termina la desactiva y la limpia. Publica el estado en `/mission_state`. |
-| `main` | `mission_fsm_example.cpp` | Crea el nodo `mission_fsm_node`, las tres tareas (`task_a_node`, `task_b_node`, `task_c_node`, con `create_task()`: cada una con su XML de `config/`, que se elige con los parámetros `task_a`, `task_b` y `task_c`, y con el nodo BT `Say` registrado) y el `MissionExecutor`, y los ejecuta en un `MultiThreadedExecutor`. |
+| `TaskLifecycleNode` | `task_lifecycle_node.hpp/.cpp` | Base of the tasks: implements the lifecycle callbacks (`on_configure`, `on_activate`, `on_deactivate`, `on_cleanup`, `on_shutdown`) and a timer that calls `do_task_work()` while the node is active (*template method* pattern). |
+| `BTTaskNode` | `bt_task_node.hpp/.cpp` | Generic task that executes the BT whose XML it receives in the `bt_xml_file` parameter. It loads the tree the first time (`createTreeFromFile`) and gives it a `tickOnce()` in each cycle. The BT nodes that use ROS (those of Chapter 6, `NavigationClient`, `HRIClient`) need a regular `rclcpp::Node`, and a *lifecycle node* is not one: so, like the Nav2 BT Navigator, the task creates its own auxiliary node when it is configured (`<task>_bt`, for example `task_a_node_bt`), puts it in the blackboard as `"node"`, spins it (`spin_all()`) before each tick and destroys it when it is cleaned up. Custom BT nodes are registered with `get_factory()` before the task is configured. |
+| `MissionExecutor` | `mission_executor.hpp/.cpp` | Mission FSM. It creates its own 10 Hz timer that calls `update()`; on entering a task's state it configures and activates the task, and when the task finishes it deactivates and cleans it up. It publishes the state on `/mission_state`. |
+| `main` | `mission_fsm_example.cpp` | Creates the `mission_fsm_node` node, the three tasks (`task_a_node`, `task_b_node`, `task_c_node`, with `create_task()`: each with its XML from `config/`, chosen with the `task_a`, `task_b` and `task_c` parameters, and with the `Say` BT node registered) and the `MissionExecutor`, and spins them in a `MultiThreadedExecutor`. |
 
-## Máquina de estados de la misión
+## Mission state machine
 
-- `IDLE` → `TASK_A` tras 3 s.
-- `TASK_A` → `TASK_B` si la tarea A termina con éxito; → `TASK_C` (recuperación) si falla.
-- `TASK_B` → `COMPLETED` si termina con éxito; → `TASK_A` si falla (reintento).
-- `TASK_C` → `COMPLETED` siempre.
-- En `COMPLETED`, tras 0,5 s, el `MissionExecutor` detiene su timer: la misión no se repite
-  (el proceso sigue en marcha hasta Ctrl-C).
+- `IDLE` → `TASK_A` after 3 s.
+- `TASK_A` → `TASK_B` if task A succeeds; → `TASK_C` (recovery) if it fails.
+- `TASK_B` → `COMPLETED` if it succeeds; → `TASK_A` if it fails (retry).
+- `TASK_C` → `COMPLETED` always.
+- In `COMPLETED`, after 0.5 s, the `MissionExecutor` stops its timer: the mission does not
+  repeat (the process keeps running until Ctrl-C).
 
-Cada tarea pasa por `unconfigured → inactive → active` al empezar y vuelve a
-`inactive → unconfigured` al terminar, de modo que puede ejecutarse de nuevo (por ejemplo,
-`TASK_A` tras un fallo de `TASK_B`).
+Each task goes through `unconfigured → inactive → active` when it starts and goes back through
+`inactive → unconfigured` when it finishes, so it can run again (for example, `TASK_A` after
+a failure of `TASK_B`).
 
-## Tareas (behavior trees)
+## Tasks (behavior trees)
 
-Los XML por defecto (`task_a.xml`, `task_b.xml`, `task_c.xml`) usan solo nodos predefinidos de
-BehaviorTree.CPP 4 (`Sequence`, `Fallback`, `SetBlackboard`, `AlwaysSuccess`), que no hace
-falta registrar:
+The default XML files (`task_a.xml`, `task_b.xml`, `task_c.xml`) use only built-in
+BehaviorTree.CPP 4 nodes (`Sequence`, `Fallback`, `SetBlackboard`, `AlwaysSuccess`), which do
+not need to be registered:
 
-- `task_a.xml`: secuencia que registra su progreso en el blackboard. Siempre tiene éxito.
-- `task_b.xml`: secuencia con un `Fallback` (acción principal y alternativa). Siempre tiene éxito.
-- `task_c.xml`: tarea de recuperación. Siempre tiene éxito.
+- `task_a.xml`: sequence that records its progress in the blackboard. Always succeeds.
+- `task_b.xml`: sequence with a `Fallback` (primary and alternative action). Always succeeds.
+- `task_c.xml`: recovery task. Always succeeds.
 
-Para probar la recuperación, cambia el último nodo de `task_a.xml` por `<AlwaysFailure />`:
-la misión pasará por `TASK_C`.
+To try the recovery, replace the last node of `task_a.xml` with `<AlwaysFailure />`: the
+mission will go through `TASK_C`.
 
-## Compilar y ejecutar
+## Building and running
 
 ```bash
 cd ~/asr_ws
@@ -48,19 +48,19 @@ source install/setup.bash
 ros2 launch mission_task_example mission_task_example.launch.py
 ```
 
-Con `log_level:=debug` se ven más detalles.
+With `log_level:=debug` you see more details.
 
-## Observar el sistema
+## Observing the system
 
 ```bash
-ros2 topic echo /mission_state                 # estado de la FSM
-ros2 lifecycle nodes                           # nodos con ciclo de vida
-ros2 lifecycle get /task_a_node                # estado de una tarea
-ros2 node list                                 # durante una tarea, también su nodo auxiliar (/task_a_node_bt)
-ros2 topic echo /task_a_node/transition_event  # transiciones de una tarea
+ros2 topic echo /mission_state                 # FSM state
+ros2 lifecycle nodes                           # lifecycle nodes
+ros2 lifecycle get /task_a_node                # state of a task
+ros2 node list                                 # during a task, also its auxiliary node (/task_a_node_bt)
+ros2 topic echo /task_a_node/transition_event  # transitions of a task
 ```
 
-## Salida esperada (resumida)
+## Expected output (abridged)
 
 ```
 [mission_fsm_node]: FSM Transition: IDLE -> TASK_A
@@ -75,38 +75,39 @@ ros2 topic echo /task_a_node/transition_event  # transiciones de una tarea
 [mission_fsm_node]: Mission completed. Shutting down...
 ```
 
-## Las mismas tareas con simple_hri
+## The same tasks with simple_hri
 
-El XML de cada tarea es un parámetro del programa (`task_a`, `task_b` y `task_c`: ficheros de
-`config/`), así que el mismo programa, con el mismo `MissionExecutor`, ejecuta otras tareas sin
-recompilar. `config/say_task_a.xml`, `say_task_b.xml` y `say_task_c.xml` usan una capacidad
-real: cada tarea dice su nombre con simple_hri (nodo BT `Say`), en inglés, el idioma del libro.
+The XML of each task is a parameter of the program (`task_a`, `task_b` and `task_c`: files in
+`config/`), so the same program, with the same `MissionExecutor`, executes other tasks without
+recompiling. `config/say_task_a.xml`, `say_task_b.xml` and `say_task_c.xml` use a real
+capability: each task says its name with simple_hri (`Say` BT node), in English, the language
+of the book.
 
 ```bash
-ros2 launch simple_hri simple_hri.launch.py language:=en     # terminal 1: la capacidad
+ros2 launch simple_hri simple_hri.launch.py language:=en     # terminal 1: the capability
 ros2 launch mission_task_example mission_task_example.launch.py \
-  task_a:=say_task_a.xml task_b:=say_task_b.xml task_c:=say_task_c.xml   # terminal 2: la misión
+  task_a:=say_task_a.xml task_b:=say_task_b.xml task_c:=say_task_c.xml   # terminal 2: the mission
 ```
 
-Sin launch: `ros2 run mission_task_example mission_fsm_example --ros-args -p task_a:=say_task_a.xml
+Without launch: `ros2 run mission_task_example mission_fsm_example --ros-args -p task_a:=say_task_a.xml
 -p task_b:=say_task_b.xml -p task_c:=say_task_c.xml`.
 
-El robot dice «Task A» y «Task B», y la misión termina. «Task C, recovery» solo se oye si la
-tarea A falla (por ejemplo, con un XML de A que termine en `<AlwaysFailure />`). Sin simple_hri
-en marcha, la tarea A falla a los 10 s y la misión pasa a la recuperación, que también falla (la
-misión termina igualmente en `COMPLETED`: `TASK_C` lleva siempre a `COMPLETED`). Mientras habla
-una tarea, `ros2 node list` muestra su nodo auxiliar (`/task_a_node_bt`...).
+The robot says "Task A" and "Task B", and the mission ends. "Task C, recovery" is heard only
+if task A fails (for example, with an XML for A that ends in `<AlwaysFailure />`). Without
+simple_hri running, task A fails after 10 s and the mission moves to the recovery, which also
+fails (the mission still ends in `COMPLETED`: `TASK_C` always leads to `COMPLETED`). While a
+task is speaking, `ros2 node list` shows its auxiliary node (`/task_a_node_bt`...).
 
-La acción BT `Say` (`bt_nodes/say_action.hpp/.cpp`) obtiene del blackboard el nodo auxiliar de la
-tarea (`"node"`), crea sobre él su `HRIClient` y dice el texto del puerto `text` (acción
-`/tts_action`).
+The `Say` BT action (`bt_nodes/say_action.hpp/.cpp`) gets the task's auxiliary node from the
+blackboard (`"node"`), creates its `HRIClient` on it and says the text of the `text` port
+(`/tts_action` action).
 
-## Ejercicios propuestos
+## Suggested exercises
 
-1. Haz que `task_b.xml` falle y observa cómo la FSM reintenta desde `TASK_A`.
-2. Añade un nodo BT propio (por ejemplo, uno que escriba un mensaje en el log), regístralo en
-   la factoría de `BTTaskNode` (`get_factory()`, antes de que la FSM configure la tarea) y úsalo
-   en un XML. Si el nodo usa ROS, obtiene el nodo auxiliar del blackboard (`"node"`), como los
-   del capítulo 6.
-3. Añade una cuarta tarea y su estado en la FSM.
-4. Implementa la cancelación externa de la misión (por ejemplo, con un servicio).
+1. Make `task_b.xml` fail and watch how the FSM retries from `TASK_A`.
+2. Add a custom BT node (for example, one that writes a message to the log), register it in
+   the `BTTaskNode` factory (`get_factory()`, before the FSM configures the task) and use it
+   in an XML. If the node uses ROS, it gets the auxiliary node from the blackboard (`"node"`),
+   like those of Chapter 6.
+3. Add a fourth task and its state in the FSM.
+4. Implement external cancellation of the mission (for example, with a service).

@@ -24,8 +24,8 @@
 
 #include "hri_client/hri_client.hpp"
 
-// ExtractInfoClient: como ExtractInfo, pero a través de HRIClient (compartido en la
-// blackboard). FAILURE si no encuentra nada ("NONE"), falla o se agota el tiempo.
+// ExtractInfoClient: like ExtractInfo, but through HRIClient (shared through the
+// blackboard). FAILURE if it finds nothing ("NONE"), fails, or times out.
 class ExtractInfoClientAction : public BT::StatefulActionNode
 {
 public:

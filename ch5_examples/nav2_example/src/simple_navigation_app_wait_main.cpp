@@ -17,18 +17,18 @@
 
 int main(int argc, char** argv)
 {
-  // Inicializar ROS 2
+  // Initialize ROS 2
   rclcpp::init(argc, argv);
   
-  // Crear la aplicación de navegación (la navegación se ejecuta en el constructor)
-  // Patrón: Código bloqueante en constructor es aceptable para apps simples
+  // Create the navigation application (navigation runs in the constructor)
+  // Pattern: blocking code in the constructor is acceptable for simple apps
   auto app = std::make_shared<SimpleNavigationAppWait>();
   
-  // Solo necesitamos un nodo en el executor
-  // NavigationClient ahora es un componente que usa el nodo de la app
-  // Spin para mantener el nodo vivo y procesar callbacks residuales
-  // En este caso no es estrictamente necesario porque wait_for_navigation_result()
-  // ya procesa callbacks internamente, pero es buena práctica
+  // We only need one node in the executor
+  // NavigationClient is now a component that uses the app's node
+  // Spin to keep the node alive and process leftover callbacks
+  // In this case it is not strictly necessary because wait_for_navigation_result()
+  // already processes callbacks internally, but it is good practice
   rclcpp::spin(app);
   
   // Cleanup

@@ -1,6 +1,6 @@
 /**
  * @file fsm_oop_example.hpp
- * @brief Declaraciones para el ejemplo de FSM con patrón orientado a objetos
+ * @brief Declarations for the FSM example with the object-oriented pattern
  */
 
 #ifndef FSM_EXAMPLES__FSM_OOP_EXAMPLE_HPP_
@@ -19,7 +19,7 @@ namespace fsm_examples
 class OOPFSMRobot;
 
 // ============================================================================
-// INTERFAZ BASE PARA TODOS LOS ESTADOS
+// BASE INTERFACE FOR ALL STATES
 // ============================================================================
 class State
 {
@@ -34,18 +34,18 @@ public:
 };
 
 // ============================================================================
-// ESTADOS CONCRETOS
+// CONCRETE STATES
 // ============================================================================
-// Cada estado concreto mantiene un puntero al robot (contexto) para:
-//   1. Leer sensores y tomar decisiones en check_transitions()
-//   2. Ejecutar acciones (publicar velocidades) en on_entry/on_do/on_exit
-//   3. Acceder al logger para depuración
-// Esto sigue el patrón State: los estados tienen acceso al contexto.
+// Each concrete state keeps a pointer to the robot (context) to:
+//   1. Read sensors and make decisions in check_transitions()
+//   2. Execute actions (publish velocities) in on_entry/on_do/on_exit
+//   3. Access the logger for debugging
+// This follows the State pattern: states have access to the context.
 // ============================================================================
 
 class IdleState : public State
 {
-  OOPFSMRobot* robot_;  // Contexto: referencia al robot para acceder a sensores/actuadores
+  OOPFSMRobot* robot_;  // Context: robot data and actions
 
 public:
   explicit IdleState(OOPFSMRobot* r);
@@ -59,7 +59,7 @@ public:
 
 class MovingState : public State
 {
-  OOPFSMRobot* robot_;  // Contexto: referencia al robot para acceder a sensores/actuadores
+  OOPFSMRobot* robot_;  // Context: robot data and actions
 
 public:
   explicit MovingState(OOPFSMRobot* r);
@@ -73,7 +73,7 @@ public:
 
 class StoppedState : public State
 {
-  OOPFSMRobot* robot_;  // Contexto: referencia al robot para acceder a sensores/actuadores
+  OOPFSMRobot* robot_;  // Context: robot data and actions
   rclcpp::Time entry_time_;
 
 public:
@@ -87,7 +87,7 @@ public:
 };
 
 // ============================================================================
-// MÁQUINA DE ESTADOS
+// STATE MACHINE
 // ============================================================================
 
 class StateMachine
@@ -103,21 +103,21 @@ public:
 };
 
 // ============================================================================
-// NODO ROBOT CON FSM ORIENTADA A OBJETOS
+// ROBOT NODE WITH AN OBJECT-ORIENTED FSM
 // ============================================================================
-// OOPFSMRobot actúa como CONTEXTO en el patrón State:
-//   - Contiene la FSM (StateMachine) que gestiona los estados
-//   - Proporciona acceso a sensores, actuadores y configuración
-//   - Los estados concretos reciben un puntero a este contexto
-//   - Los callbacks de sensores solo actualizan variables (min_distance_)
-//   - El timer llama a fsm_->step() para que la FSM tome decisiones
+// OOPFSMRobot acts as the CONTEXT in the State pattern:
+//   - Contains the FSM (StateMachine) that manages the states
+//   - Provides access to sensors, actuators and configuration
+//   - Concrete states receive a pointer to this context
+//   - Sensor callbacks only update variables (min_distance_)
+//   - The timer calls fsm_->step() so that the FSM makes decisions
 // ============================================================================
 
 class OOPFSMRobot : public rclcpp::Node
 {
   StateMachine* fsm_;
   
-  // Variables de estado (memoria compartida entre estados)
+  // State variables (shared memory between states)
   double min_distance_ = 10.0;
   const double OBSTACLE_THRESHOLD = 0.5;
   bool start_button_pressed_ = false;
@@ -130,7 +130,7 @@ public:
   OOPFSMRobot();
   ~OOPFSMRobot();
 
-  // Interfaz pública para que los estados accedan a la información del robot
+  // Public interface so states can access robot information
   double get_min_distance() const { return min_distance_; }
   double get_obstacle_threshold() const { return OBSTACLE_THRESHOLD; }
   bool is_start_pressed() const { return start_button_pressed_; }
@@ -147,7 +147,7 @@ private:
 };
 
 // ============================================================================
-// SIMULACIÓN DE ENTRADA
+// INPUT SIMULATION
 // ============================================================================
 
 class SimulatedInputOOP : public rclcpp::Node

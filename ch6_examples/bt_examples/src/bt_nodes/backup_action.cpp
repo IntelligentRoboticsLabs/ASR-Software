@@ -24,7 +24,7 @@ BT::NodeStatus BackUpAction::onStart() {
   getInput("obstacle_distance", obstacle_dist);
   getInput("base_distance", base_dist);
   
-  // Margen de seguridad: retrocede hasta el obstáculo + 20cm extra
+  // Safety margin: back up to the obstacle plus an extra 20 cm
   distance_ = std::max(base_dist, obstacle_dist + 0.2);
   
   start_time_ = node_->now();

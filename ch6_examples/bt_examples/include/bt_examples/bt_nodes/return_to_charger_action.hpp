@@ -11,8 +11,8 @@
 
 #include "navigation_client/navigation_client.hpp"
 
-// Navega hasta el cargador usando la capacidad de navegación (NavigationClient).
-// Al llegar publica /robot_in_charger, que el simulador de batería usa para recargar.
+// Navigates to the charger using the navigation capability (NavigationClient).
+// On arrival, it publishes /robot_in_charger, which the battery simulator uses to recharge.
 class ReturnToChargerAction : public BT::StatefulActionNode {
 public:
   ReturnToChargerAction(const std::string& name,

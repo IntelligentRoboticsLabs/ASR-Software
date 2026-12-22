@@ -30,7 +30,7 @@ ExtractInfoClientAction::ExtractInfoClientAction(
 
 BT::NodeStatus ExtractInfoClientAction::onStart()
 {
-  // Obtener el interés del puerto de entrada
+  // Get the interest from the input port
   std::string interest;
   if (!getInput("interest", interest)) {
     RCLCPP_ERROR(
@@ -38,7 +38,7 @@ BT::NodeStatus ExtractInfoClientAction::onStart()
     return BT::NodeStatus::FAILURE;
   }
 
-  // Obtener el texto completo del puerto de entrada (Extract no graba audio)
+  // Get the full text from the input port (Extract does not record audio)
   std::string full_text;
   if (!getInput("full_text", full_text)) {
     RCLCPP_ERROR(
@@ -49,7 +49,7 @@ BT::NodeStatus ExtractInfoClientAction::onStart()
   RCLCPP_INFO(
     node_->get_logger(), "Extracting '%s' from: '%s'", interest.c_str(), full_text.c_str());
 
-  // Usar HRIClient para iniciar extracción (el timeout lo gestiona el cliente)
+  // Use HRIClient to start the extraction (the client handles the timeout)
   hri_client_->start_extract(interest, full_text, getInput<double>("timeout").value_or(30.0));
 
   return BT::NodeStatus::RUNNING;
@@ -61,7 +61,7 @@ BT::NodeStatus ExtractInfoClientAction::onRunning()
     return BT::NodeStatus::RUNNING;
   }
 
-  // COMPLETED incluye "NONE" (no había nada relevante): para este nodo es un fallo
+  // COMPLETED includes "NONE" (nothing of that category): for this node, that is a failure
   auto state = hri_client_->get_extract_state();
   std::string extracted_info = hri_client_->get_extracted_info();
   if (state != OperationState::COMPLETED || extracted_info == "NONE") {

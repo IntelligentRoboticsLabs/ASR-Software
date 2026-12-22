@@ -26,9 +26,9 @@
 
 #include "hri_client/action_call.hpp"
 
-// ListenText: escucha a la persona y transcribe con la ACCIÓN /stt_action de simple_hri.
-// FAILURE si nadie empieza a hablar en 'max_wait' segundos. Si el nodo se detiene (halt),
-// se cancela el goal y el servidor deja de grabar.
+// ListenText: listens to the person and transcribes with simple_hri's /stt_action ACTION.
+// FAILURE if nobody starts speaking within 'max_wait' seconds. If the node is halted,
+// the goal is canceled and the server stops recording.
 class ListenTextAction : public BT::StatefulActionNode
 {
 public:

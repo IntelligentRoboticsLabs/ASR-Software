@@ -1,19 +1,19 @@
 cmake_minimum_required(VERSION 3.8)
 project(fsm_examples)
 
-# Configuración del compilador
+# Compiler configuration
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
-# Dependencias
+# Dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 
-# Ejemplo 1: FSM básica con switch-case
+# Example 1: basic FSM with switch-case
 add_executable(fsm_basic_example src/fsm_basic_example.cpp)
 
 target_include_directories(fsm_basic_example PUBLIC
@@ -28,7 +28,7 @@ target_link_libraries(fsm_basic_example
   ${geometry_msgs_TARGETS}
 )
 
-# Ejemplo 2: FSM con patrón orientado a objetos (lifecycle completo)
+# Example 2: FSM with the object-oriented pattern (full lifecycle)
 add_executable(fsm_oop_example src/fsm_oop_example.cpp)
 
 target_include_directories(fsm_oop_example PUBLIC
@@ -43,7 +43,7 @@ target_link_libraries(fsm_oop_example
   ${geometry_msgs_TARGETS}
 )
 
-# Ejemplo 3: FSM con regiones ortogonales (navegación + batería)
+# Example 3: FSM with orthogonal regions (navigation + battery)
 add_executable(fsm_orthogonal_example src/fsm_orthogonal_example.cpp)
 
 target_include_directories(fsm_orthogonal_example PUBLIC
@@ -58,7 +58,7 @@ target_link_libraries(fsm_orthogonal_example
   ${geometry_msgs_TARGETS}
 )
 
-# Simulador de batería (utilidad para ejemplos)
+# Battery simulator (utility for the examples)
 add_executable(battery_simulator src/battery_simulator.cpp)
 
 target_link_libraries(battery_simulator
@@ -66,7 +66,7 @@ target_link_libraries(battery_simulator
   ${sensor_msgs_TARGETS}
 )
 
-# Instalación de ejecutables
+# Install executables
 install(TARGETS
   fsm_basic_example
   fsm_oop_example
@@ -75,7 +75,7 @@ install(TARGETS
   DESTINATION lib/${PROJECT_NAME}
 )
 
-# Instalación de directorios adicionales
+# Install additional directories
 install(DIRECTORY
   launch
   include/

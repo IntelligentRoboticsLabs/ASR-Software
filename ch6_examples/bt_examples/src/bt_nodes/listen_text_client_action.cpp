@@ -32,8 +32,8 @@ BT::NodeStatus ListenTextClientAction::onStart()
 {
   RCLCPP_INFO(node_->get_logger(), "Listening for speech...");
 
-  // Usar HRIClient para iniciar STT: el servidor deja de grabar si nadie EMPIEZA a
-  // hablar en max_wait segundos (TIMEOUT)
+  // Use HRIClient to start STT: the server stops recording if nobody STARTS speaking
+  // within max_wait seconds (TIMEOUT)
   hri_client_->start_listening(getInput<double>("max_wait").value_or(10.0));
 
   return BT::NodeStatus::RUNNING;
@@ -45,7 +45,7 @@ BT::NodeStatus ListenTextClientAction::onRunning()
     return BT::NodeStatus::RUNNING;
   }
 
-  // Cómo terminó: COMPLETED, ERROR, TIMEOUT (nadie habló) o CANCELED
+  // How it ended: COMPLETED, ERROR, TIMEOUT (nobody spoke), or CANCELED
   auto state = hri_client_->get_listening_state();
   std::string recognized_text = hri_client_->get_listened_text();
   if (state != OperationState::COMPLETED || recognized_text.empty()) {
@@ -55,14 +55,14 @@ BT::NodeStatus ListenTextClientAction::onRunning()
 
   RCLCPP_INFO(node_->get_logger(), "Recognized: '%s'", recognized_text.c_str());
 
-  // Escribir el texto reconocido en el puerto de salida
+  // Write the recognized text to the output port
   setOutput("recognized_text", recognized_text);
   return BT::NodeStatus::SUCCESS;
 }
 
 void ListenTextClientAction::onHalted()
 {
-  // Si el árbol interrumpe este nodo, el robot deja de grabar
+  // If the tree halts this node, the robot stops recording
   RCLCPP_WARN(node_->get_logger(), "STT action halted");
   hri_client_->cancel_listening();
 }

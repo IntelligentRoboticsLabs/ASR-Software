@@ -26,9 +26,9 @@
 
 #include "hri_client/action_call.hpp"
 
-// SayText: el robot dice un texto con la ACCIÓN /tts_action de simple_hri.
-// La acción termina cuando el audio termina de verdad; si el nodo se detiene (halt),
-// se cancela el goal y el servidor corta el audio.
+// SayText: the robot says a text with simple_hri's /tts_action ACTION.
+// The action ends when the audio has actually finished; if the node is halted,
+// the goal is canceled and the server cuts off the audio.
 class SayTextAction : public BT::StatefulActionNode
 {
 public:
