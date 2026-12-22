@@ -56,7 +56,6 @@ TaskLifecycleNode::on_activate(const rclcpp_lifecycle::State & previous_state)
       if (!task_complete_) {
         bool success = do_task_work();
         if (task_complete_) {
-          task_success_ = success;
           RCLCPP_INFO(
             get_logger(), "[%s] Task completed with %s",
             get_name(), success ? "SUCCESS" : "FAILURE");
@@ -125,8 +124,9 @@ void TaskLifecycleNode::reset_task()
 
 void TaskLifecycleNode::set_task_complete(bool success)
 {
-  task_complete_ = true;
+  // Success first: whoever sees the task complete also sees its result
   task_success_ = success;
+  task_complete_ = true;
 }
 
 }  // namespace mission_task_example

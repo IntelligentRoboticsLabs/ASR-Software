@@ -224,17 +224,6 @@ same contract as `NavigationClient`.
 When extracting several categories from the same sentence, use categories that do not
 overlap: "food" also includes dessert, so ask for "main course" and "dessert".
 
-## Other code in the library
-
-- `AbortMission` (`AbortMissionAction`) is registered but no tree uses it: it logs an error
-  and returns FAILURE.
-- `register_bt_nodes()` also registers BehaviorTree.CPP's `RetryNode` decorator with the ID
-  `RetryNode`; no tree uses it.
-- `HasGoalCondition` (ports `goal_x`, `goal_y`) and `MoveTowardsGoalAction` (ports `goal_x`,
-  `goal_y`, `goal_theta`; proportional control towards the goal from the `map` ->
-  `base_link` transform) are compiled into the library but are not registered and no tree
-  uses them. Their constructors take the ROS 2 node as an extra argument.
-
 ## Troubleshooting
 
 The robot does not avoid obstacles (bump-and-go): if no scan arrives, `IsObstacleNear`
