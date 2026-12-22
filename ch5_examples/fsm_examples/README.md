@@ -1,267 +1,267 @@
-# FSM Examples - Ejemplos de Máquinas de Estados Finitos para ASR
+# FSM Examples - Finite State Machine Examples for ASR
 
-Este paquete contiene ejemplos progresivos de implementación de FSM (Finite State Machines) en ROS 2, diseñados para complementar el **Capítulo 7** del libro ASR y la **Práctica 4**.
+This package contains progressive examples of FSM (Finite State Machine) implementations in ROS 2, designed to complement **Chapter 7** of the ASR book and **Lab 4**.
 
-> **📌 Nota importante**: El código de estos ejemplos está alineado con los fragmentos de código que aparecen en el libro (Capítulo 7 y Práctica 4). Los patrones, comentarios y estructura siguen exactamente los presentados en el material teórico para facilitar el seguimiento en clase:
-> - **Ejemplo 1** (switch-case): Práctica 4, sección 4.2.1 (Patrón básico: switch-case)
-> - **Ejemplo 2** (OOP): Práctica 4, sección 4.2.2 (Patrón orientado a objetos)
-> - **Ejemplo 3** (ortogonal): Capítulo 7, sección 7.5 (Descomposición ortogonal)
+> **📌 Important note**: The code of these examples is aligned with the code snippets that appear in the book (Chapter 7 and Lab 4). The patterns, comments and structure follow exactly those presented in the theory material, to make it easier to follow in class:
+> - **Example 1** (switch-case): Lab 4, section 4.2.1 (Basic pattern: switch-case)
+> - **Example 2** (OOP): Lab 4, section 4.2.2 (Object-oriented pattern)
+> - **Example 3** (orthogonal): Chapter 7, section 7.5 (Orthogonal decomposition)
 
 ## � Quick Start
 
 ```bash
-# Compilar
+# Build
 cd ~/UNI/docencia/repos/ASR/asr_ws
 colcon build --packages-select fsm_examples
 source install/setup.bash
 
-# Ejecutar con launch files (incluye remappings configurables)
+# Run with launch files (includes configurable remappings)
 ros2 launch fsm_examples fsm_oop_example.launch.py
 
-# Ver argumentos disponibles
+# See the available arguments
 ros2 launch fsm_examples fsm_oop_example.launch.py --show-args
 ```
 
-**📖 Para más información sobre launch files y remappings**: Ver [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
+**📖 For more information about launch files and remappings**: See [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
 
 ---
 
-## �📚 Relación con el material teórico
+## �📚 Relation to the theory material
 
-Cada ejemplo ilustra conceptos específicos del Capítulo 7:
+Each example illustrates specific concepts from Chapter 7:
 
-- **Ejemplo 1**: Sección "Patrón básico: switch-case"
-- **Ejemplo 2**: Sección "Patrón orientado a objetos (recomendado)"
-- **Ejemplo 3**: Sección "El problema de la concurrencia" y "Statecharts"
+- **Example 1**: Section "Basic pattern: switch-case"
+- **Example 2**: Section "Object-oriented pattern (recommended)"
+- **Example 3**: Sections "The concurrency problem" and "Statecharts"
 
-## 🎯 Objetivo pedagógico
+## 🎯 Teaching goal
 
-Mostrar la **evolución arquitectónica** desde una FSM simple hasta una implementación robusta con descomposición ortogonal, permitiendo al alumno comprender:
+Show the **architectural evolution** from a simple FSM to a robust implementation with orthogonal decomposition, so that students understand:
 
-1. La diferencia entre código funcional y código mantenible
-2. La importancia del ciclo de vida (on_entry/on_do/on_exit)
-3. Cómo evitar la explosión combinatoria de estados
+1. The difference between working code and maintainable code
+2. The importance of the lifecycle (on_entry/on_do/on_exit)
+3. How to avoid the combinatorial explosion of states
 
 ---
 
-## 📦 Contenido del paquete
+## 📦 Package contents
 
-### Estructura del código
+### Code structure
 
-El paquete sigue las mejores prácticas de C++ y ROS 2, separando cabeceras de implementaciones:
+The package follows C++ and ROS 2 best practices, separating headers from implementations:
 
 ```
 fsm_examples/
-├── include/fsm_examples/     # Cabeceras (.hpp)
+├── include/fsm_examples/     # Headers (.hpp)
 │   ├── fsm_basic_example.hpp
 │   ├── fsm_oop_example.hpp
 │   └── fsm_orthogonal_example.hpp
-├── src/                      # Implementaciones (.cpp)
+├── src/                      # Implementations (.cpp)
 │   ├── fsm_basic_example.cpp
 │   ├── fsm_oop_example.cpp
 │   └── fsm_orthogonal_example.cpp
-├── launch/                   # Launch files (opcional)
+├── launch/                   # Launch files (optional)
 ├── CMakeLists.txt
 ├── package.xml
 └── README.md
 ```
 
-Esta organización permite:
-- **Reutilización**: Las clases pueden incluirse en otros paquetes
-- **Claridad**: Interfaz (`.hpp`) separada de implementación (`.cpp`)
-- **Compilación modular**: Cambios en implementación no requieren recompilar dependientes
+This organization allows:
+- **Reuse**: The classes can be included in other packages
+- **Clarity**: Interface (`.hpp`) separate from implementation (`.cpp`)
+- **Modular builds**: Changes in the implementation do not require rebuilding dependents
 
-### Ejemplo 1: `fsm_basic_example`
-**Patrón**: Switch-case simple
+### Example 1: `fsm_basic_example`
+**Pattern**: Simple switch-case
 
-**Comportamiento**: Robot que avanza y se detiene ante obstáculos
+**Behavior**: Robot that moves forward and stops at obstacles
 
-**Estados**:
-- `IDLE`: En reposo esperando orden
-- `MOVING`: Avanzando hacia adelante
-- `OBSTACLE_DETECTED`: Transitorio al detectar obstáculo
-- `STOPPED`: Detenido por seguridad
+**States**:
+- `IDLE`: At rest, waiting for an order
+- `MOVING`: Moving forward
+- `OBSTACLE_DETECTED`: Transient, when an obstacle is detected
+- `STOPPED`: Stopped for safety
 
-**Ventajas**:
-- ✅ Fácil de entender
-- ✅ Implementación directa
+**Advantages**:
+- ✅ Easy to understand
+- ✅ Direct implementation
 
-**Limitaciones**:
-- ❌ Acciones se ejecutan repetidamente cada ciclo
-- ❌ No hay on_entry/on_exit diferenciados
-- ❌ Difícil de escalar
+**Limitations**:
+- ❌ Actions run repeatedly on every cycle
+- ❌ No separate on_entry/on_exit
+- ❌ Hard to scale
 
-**Ejecutar**:
+**Run**:
 ```bash
 ros2 run fsm_examples fsm_basic_example
 ```
 
 ---
 
-### Ejemplo 2: `fsm_oop_example`
-**Patrón**: Orientado a objetos con lifecycle completo
+### Example 2: `fsm_oop_example`
+**Pattern**: Object-oriented with a full lifecycle
 
-**Comportamiento**: El mismo robot, pero con arquitectura robusta
+**Behavior**: The same robot, but with a robust architecture
 
-**Estados**: Mismos que el Ejemplo 1, pero implementados como clases
+**States**: The same as in Example 1, but implemented as classes
 
-**Ventajas**:
-- ✅ on_entry se ejecuta UNA VEZ al entrar
-- ✅ on_exit se ejecuta UNA VEZ al salir (limpieza segura)
-- ✅ Cada estado encapsula su lógica
-- ✅ Fácil de mantener y extender
+**Advantages**:
+- ✅ on_entry runs ONCE when entering
+- ✅ on_exit runs ONCE when leaving (safe cleanup)
+- ✅ Each state encapsulates its logic
+- ✅ Easy to maintain and extend
 
-**Principio arquitectónico clave**:
+**Key architectural principle**:
 ```cpp
-// Callbacks de sensores: SOLO actualizan memoria (NO toman decisiones)
+// Sensor callbacks: ONLY update memory (DO NOT make decisions)
 void laser_callback(...) {
-  min_distance_ = ...;  // Solo guardar dato
+  min_distance_ = ...;  // Just store the data
 }
 
-// Timer de control: AQUÍ se toman decisiones
+// Control timer: decisions are made HERE
 void control_cycle() {
-  fsm_->step();  // La FSM decide usando la memoria actualizada
+  fsm_->step();  // The FSM decides using the updated memory
 }
 ```
 
-**Ejecutar**:
+**Run**:
 ```bash
 ros2 run fsm_examples fsm_oop_example
 ```
 
 ---
 
-### Ejemplo 3: `fsm_orthogonal_example`
-**Patrón**: Descomposición ortogonal (Statecharts de Harel)
+### Example 3: `fsm_orthogonal_example`
+**Pattern**: Orthogonal decomposition (Harel's Statecharts)
 
-**Comportamiento**: Robot que navega Y monitoriza batería simultáneamente
+**Behavior**: Robot that navigates AND monitors its battery at the same time
 
-**Arquitectura**:
-- **Región 1 - NavigationFSM**: IDLE, MOVING, STOPPED
-- **Región 2 - BatteryFSM**: OK, LOW, CRITICAL
+**Architecture**:
+- **Region 1 - NavigationFSM**: IDLE, MOVING, STOPPED
+- **Region 2 - BatteryFSM**: OK, LOW, CRITICAL
 
-**Problema que resuelve**:
-Sin ortogonalidad (FSM plana):
+**Problem it solves**:
+Without orthogonality (flat FSM):
 ```
-3 estados navegación × 3 estados batería = 9 estados combinados
-Añadir luces (ON/OFF) → 18 estados
-Añadir modo (MANUAL/AUTO) → 36 estados 🤯
-```
-
-Con ortogonalidad (Statecharts):
-```
-3 + 3 + 2 + 2 = 10 estados independientes
-Complejidad lineal en lugar de exponencial ✅
+3 navigation states × 3 battery states = 9 combined states
+Add lights (ON/OFF) → 18 states
+Add mode (MANUAL/AUTO) → 36 states 🤯
 ```
 
-**Implementación clave**:
+With orthogonality (Statecharts):
+```
+3 + 3 + 2 + 2 = 10 independent states
+Linear instead of exponential complexity ✅
+```
+
+**Key implementation**:
 ```cpp
 void control_cycle() {
-  nav_fsm_->step();      // Región 1
-  battery_fsm_->step();  // Región 2
+  nav_fsm_->step();      // Region 1
+  battery_fsm_->step();  // Region 2
 }
-// Ambas FSM activas simultáneamente en cada ciclo
+// Both FSMs active at the same time in every cycle
 ```
 
-**Ejecutar con simulador de batería** (recomendado):
+**Run with the battery simulator** (recommended):
 ```bash
-# Drenaje por defecto (60 segundos)
+# Default drain (60 seconds)
 ros2 launch fsm_examples fsm_orthogonal_example.launch.py
 
-# Drenaje rápido para demos (10 segundos)
+# Fast drain for demos (10 seconds)
 ros2 launch fsm_examples fsm_orthogonal_example.launch.py drain_time:=10.0
 
-# Drenaje muy lento (300 segundos = 5 minutos)
+# Very slow drain (300 seconds = 5 minutes)
 ros2 launch fsm_examples fsm_orthogonal_example.launch.py drain_time:=300.0
 ```
 
-**Ejecutar manualmente** (sin simulador):
+**Run manually** (without the launch file):
 ```bash
-# Terminal 1: Simulador de batería
+# Terminal 1: Battery simulator
 ros2 run fsm_examples battery_simulator --ros-args -p drain_time:=30.0
 
-# Terminal 2: FSM ortogonal
+# Terminal 2: Orthogonal FSM
 ros2 run fsm_examples fsm_orthogonal_example
 ```
 
 ---
 
-### Utilidad: `battery_simulator`
-**Propósito**: Simular drenaje de batería para ejemplos FSM
+### Utility: `battery_simulator`
+**Purpose**: Simulate battery drain for the FSM examples
 
-**Parámetros**:
-- `drain_time` (double): Segundos para drenar de 100% a 0% (default: 60.0)
+**Parameters**:
+- `drain_time` (double): Seconds to drain from 100% to 0% (default: 60.0)
 
-**Topic publicado**:
-- `/battery_state` (sensor_msgs/BatteryState): Estado de batería con drenaje gradual
+**Published topic**:
+- `/battery_state` (sensor_msgs/BatteryState): Battery state with gradual drain
 
-**Características**:
-- ✅ Publica a 10 Hz
-- ✅ Logs cada 10% de cambio
-- ⚠️ Advertencia al 20% (LOW)
-- 🔴 Error al 10% (CRITICAL)
-- 💀 Fatal al 0% (AGOTADA)
+**Features**:
+- ✅ Publishes at 10 Hz
+- ✅ Logs every 10% change
+- ⚠️ Warning at 20% (LOW)
+- 🔴 Error at 10% (CRITICAL)
+- 💀 Fatal at 0% (DEPLETED)
 
-**Ejecutar standalone**:
+**Run standalone**:
 ```bash
 ros2 run fsm_examples battery_simulator --ros-args -p drain_time:=20.0
 ```
 
-**Observar**: El robot está siempre en un estado de navegación Y un estado de batería simultáneamente. La batería puede llegar a CRITICAL y forzar la detención independientemente del estado de navegación.
+**Observe**: The robot is always in a navigation state AND a battery state at the same time. The battery can reach CRITICAL and force the robot to stop regardless of the navigation state.
 
 ---
 
-## 🛠️ Compilación
+## 🛠️ Building
 
-### Prerrequisitos
+### Prerequisites
 ```bash
-# Asegúrate de tener ROS 2 instalado (Humble, Iron o Rolling)
-# y el workspace configurado
+# Make sure ROS 2 is installed (Humble, Iron or Rolling)
+# and the workspace is set up
 ```
 
-### Compilar el paquete
+### Build the package
 ```bash
 cd ~/UNI/docencia/repos/ASR/asr_ws
 colcon build --packages-select fsm_examples
 source install/setup.bash
 ```
 
-### Verificar compilación
+### Check the build
 ```bash
 ros2 pkg list | grep fsm_examples
-# Debería mostrar: fsm_examples
+# Should show: fsm_examples
 ```
 
 ---
 
-## 🚀 Uso en clase
+## 🚀 Use in class
 
-### Opción 1: Ejecutar directamente (Simple)
+### Option 1: Run directly (Simple)
 ```bash
 ros2 run fsm_examples fsm_basic_example
 ros2 run fsm_examples fsm_oop_example
 ros2 run fsm_examples fsm_orthogonal_example
 ```
 
-`fsm_orthogonal_example` lee la batería de `/battery_state`: para que cambie, lanza también
-`ros2 run fsm_examples battery_simulator` (o usa el launch file, que lo lanza).
+`fsm_orthogonal_example` reads the battery from `/battery_state`: for it to change, also launch
+`ros2 run fsm_examples battery_simulator` (or use the launch file, which launches it).
 
-### Opción 2: Usar launch files con remappings (Recomendado)
+### Option 2: Use launch files with remappings (Recommended)
 
-Los launch files incluyen **remappings configurables** para adaptar los ejemplos a diferentes robots:
+The launch files include **configurable remappings** to adapt the examples to different robots:
 
-#### Lanzar ejemplo individual con remappings personalizados:
+#### Launch a single example with custom remappings:
 ```bash
-# Ejemplo básico con topics customizados
+# Basic example with custom topics
 ros2 launch fsm_examples fsm_basic_example.launch.py \
   cmd_vel_topic:=/robot/cmd_vel \
   scan_topic:=/robot/scan
 
-# Ejemplo OOP con TurtleBot3 en Gazebo
+# OOP example with TurtleBot3 in Gazebo
 ros2 launch fsm_examples fsm_oop_example.launch.py \
   use_sim_time:=true
 
-# Ejemplo ortogonal con todos los remappings
+# Orthogonal example with all the remappings
 ros2 launch fsm_examples fsm_orthogonal_example.launch.py \
   cmd_vel_topic:=/mobile_base/commands/velocity \
   scan_topic:=/base_scan \
@@ -269,38 +269,38 @@ ros2 launch fsm_examples fsm_orthogonal_example.launch.py \
   use_sim_time:=true
 ```
 
-#### Lanzar con el launcher unificado:
+#### Launch with the unified launcher:
 ```bash
-# Por defecto lanza el ejemplo OOP
+# Launches the OOP example by default
 ros2 launch fsm_examples demo.launch.py
 
-# Seleccionar ejemplo específico
+# Select a specific example
 ros2 launch fsm_examples demo.launch.py example:=basic
 ros2 launch fsm_examples demo.launch.py example:=orthogonal
 
-# Con remappings para robot específico
+# With remappings for a specific robot
 ros2 launch fsm_examples demo.launch.py \
   example:=oop \
   cmd_vel_topic:=/tb3/cmd_vel \
   scan_topic:=/tb3/scan
 ```
 
-### Uso de remappings: ¿Por qué son importantes?
+### Using remappings: why do they matter?
 
-Los remappings permiten **adaptar el código a diferentes robots sin modificarlo**. Cada robot puede tener nombres de topics diferentes:
+Remappings let you **adapt the code to different robots without modifying it**. Each robot may have different topic names:
 
-| Robot | cmd_vel | scan | Uso |
+| Robot | cmd_vel | scan | Use |
 |-------|---------|------|-----|
-| **TurtleBot3** | `/cmd_vel` | `/scan` | Simulación Gazebo |
-| **Kobuki** | `/mobile_base/commands/velocity` | `/base_scan` | Robot real |
-| **Custom** | `/robot/cmd_vel` | `/robot/lidar` | Tu robot |
+| **TurtleBot3** | `/cmd_vel` | `/scan` | Gazebo simulation |
+| **Kobuki** | `/mobile_base/commands/velocity` | `/base_scan` | Real robot |
+| **Custom** | `/robot/cmd_vel` | `/robot/lidar` | Your robot |
 
-**Ventaja educativa**: Los alumnos ven cómo ROS 2 abstrae la comunicación hardware/software.
+**Teaching advantage**: Students see how ROS 2 abstracts the hardware/software communication.
 
-**Ejemplo práctico**:
+**Practical example**:
 ```bash
-# Mismo código FSM, diferentes robots
-ros2 launch fsm_examples fsm_oop_example.launch.py  # TurtleBot3 por defecto
+# Same FSM code, different robots
+ros2 launch fsm_examples fsm_oop_example.launch.py  # TurtleBot3 by default
 
 ros2 launch fsm_examples fsm_oop_example.launch.py \
   cmd_vel_topic:=/mobile_base/commands/velocity \
@@ -311,72 +311,72 @@ ros2 launch fsm_examples fsm_oop_example.launch.py \
   scan_topic:=/robot1/scan  # Multi-robot
 ```
 
-### Orden recomendado de presentación
+### Recommended presentation order
 
-1. **Ejemplo 1**: Mostrar implementación básica y sus limitaciones
-   - Ejecutar y observar cómo las acciones se repiten
-   - Discutir: "¿Qué pasa si queremos inicializar un timer al entrar?"
+1. **Example 1**: Show the basic implementation and its limitations
+   - Run it and observe how the actions repeat
+   - Discuss: "What if we want to start a timer when entering?"
 
-2. **Ejemplo 2**: Mostrar arquitectura robusta
-   - Comparar logs: on_entry se ejecuta UNA VEZ
-   - Destacar la limpieza en on_exit (crítico para seguridad)
+2. **Example 2**: Show the robust architecture
+   - Compare logs: on_entry runs ONCE
+   - Highlight the cleanup in on_exit (critical for safety)
 
-3. **Ejemplo 3**: Mostrar descomposición ortogonal
-   - Calcular con los alumnos: 3×3 vs 3+3
-   - Añadir hipotéticamente más dimensiones (luces, modos...)
-   - Observar cómo batería CRITICAL detiene el robot
+3. **Example 3**: Show orthogonal decomposition
+   - Compute with the students: 3×3 vs 3+3
+   - Hypothetically add more dimensions (lights, modes...)
+   - Observe how a CRITICAL battery stops the robot
 
-### Demostraciones interactivas
+### Interactive demonstrations
 
-**Simulación de sensores**:
+**Sensor simulation**:
 ```bash
-# Terminal 1: Ejecutar ejemplo con launcher (incluye remappings)
+# Terminal 1: Run the example with the launcher (includes remappings)
 ros2 launch fsm_examples fsm_oop_example.launch.py
 
-# Terminal 2: Publicar datos de láser simulados
+# Terminal 2: Publish simulated laser data
 ros2 topic pub /scan sensor_msgs/msg/LaserScan "{ranges: [0.3]}" --once
-# Debería provocar transición a STOPPED
+# Should cause a transition to STOPPED
 
 ros2 topic pub /scan sensor_msgs/msg/LaserScan "{ranges: [2.0]}" --once
-# Después de 2 segundos, vuelve a MOVING
+# After 2 seconds, goes back to MOVING
 ```
 
-**Visualización de estados** (Ejemplo 3):
+**State visualization** (Example 3):
 ```bash
-# Los logs muestran estado combinado cada 3 segundos:
-# Estado combinado: [NAV:MOVING] + [BAT:LOW] | Batería: 25.0% | Obstáculo: 1.50m
+# The logs show the combined state every 3 seconds:
+# Combined state: [NAV:MOVING] + [BAT:LOW] | Battery: 25.0% | Obstacle: 1.50m
 ```
 
 ---
 
-## 🎓 Preguntas para reflexión en clase
+## 🎓 Questions for discussion in class
 
-1. **Ejemplo 1 vs 2**: ¿Por qué es importante que on_entry se ejecute una sola vez?
-   - Respuesta: Inicialización de temporizadores, apertura de recursos, configuración de parámetros
+1. **Example 1 vs 2**: Why is it important that on_entry runs only once?
+   - Answer: Starting timers, opening resources, setting parameters
 
-2. **Ejemplo 2**: ¿Qué pasaría si no ejecutamos on_exit antes de cambiar de estado?
-   - Respuesta: Motores podrían quedar encendidos, recursos sin liberar, estado inconsistente
+2. **Example 2**: What would happen if we did not run on_exit before changing states?
+   - Answer: Motors could be left running, resources not released, inconsistent state
 
-3. **Ejemplo 3**: Si añadimos un sistema de luces (ON/OFF), ¿cuántos estados tenemos?
-   - Sin ortogonalidad: 9 × 2 = 18
-   - Con ortogonalidad: 6 + 2 = 8
+3. **Example 3**: If we add a lights system (ON/OFF), how many states do we have?
+   - Without orthogonality: 9 × 2 = 18
+   - With orthogonality: 6 + 2 = 8
 
-4. **Arquitectura**: ¿Por qué los callbacks de sensores solo actualizan variables?
-   - Respuesta: Separación de responsabilidades, reactividad del nodo, decisiones centralizadas
+4. **Architecture**: Why do sensor callbacks only update variables?
+   - Answer: Separation of concerns, node reactivity, centralized decisions
 
 ---
 
-## 📖 Relación con la Práctica 4
+## 📖 Relation to Lab 4
 
-Estos ejemplos son **preparación** para la Práctica 4 (Navegación con Nav2 y patrullaje mediante FSM), donde:
+These examples are **preparation** for Lab 4 (Navigation with Nav2 and patrolling with an FSM), where:
 
-- La FSM de patrullaje será similar al **Ejemplo 2** (patrón OOP)
-- Nav2 actuará como una **capacidad** (no como un estado)
-- El patrullaje es la **tarea** (orquestada por la FSM)
+- The patrolling FSM will be similar to **Example 2** (OOP pattern)
+- Nav2 will act as a **capability** (not as a state)
+- Patrolling is the **task** (orchestrated by the FSM)
 
-**Diferencia clave con la práctica**:
-- Aquí: Estados ejecutan acciones simples (publicar velocidad)
-- Práctica 4: Estados invocan capacidades externas (enviar goal a Nav2)
+**Key difference with the lab**:
+- Here: States execute simple actions (publish velocity)
+- Lab 4: States invoke external capabilities (send a goal to Nav2)
 
 ---
 
@@ -384,77 +384,77 @@ Estos ejemplos son **preparación** para la Práctica 4 (Navegación con Nav2 y 
 
 ### Error: `No executable found`
 ```bash
-# Recompilar y source
+# Rebuild and source
 cd ~/UNI/docencia/repos/ASR/asr_ws
 colcon build --packages-select fsm_examples
 source install/setup.bash
 ```
 
-### Advertencia: `[WARN] No laser data received`
-Es normal si no hay un simulador ejecutándose. Los ejemplos funcionan sin sensores reales:
-- Ejemplo 1 y 2: Simulan detección de obstáculo con valor fijo
-- Ejemplo 3: Simula batería con descarga gradual
+### Warning: `[WARN] No laser data received`
+This is normal if no simulator is running. The examples work without real sensors:
+- Examples 1 and 2: Simulate obstacle detection with a fixed value
+- Example 3: Simulates the battery with a gradual discharge
 
-### Para usar con simulador real:
+### To use with a real simulator:
 ```bash
-# Terminal 1: Simulador (ejemplo con Gazebo)
+# Terminal 1: Simulator (example with Gazebo)
 ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
 
-# Terminal 2: Ejemplo
+# Terminal 2: Example
 ros2 run fsm_examples fsm_oop_example
 ```
 
 ---
 
-## 📝 Modificaciones sugeridas para ejercicios
+## 📝 Suggested modifications for exercises
 
-### Ejercicio 1: Añadir nuevo estado
-Modificar `fsm_oop_example.cpp` para añadir estado `REVERSING` que retrocede ante obstáculo antes de detenerse.
+### Exercise 1: Add a new state
+Modify `fsm_oop_example.cpp` to add a `REVERSING` state that backs up from an obstacle before stopping.
 
-### Ejercicio 2: Implementar jerarquía
-Crear un superestado `OPERATIONAL` que contenga `MOVING` y `STOPPED`, con transición global a `IDLE` ante botón de parada.
+### Exercise 2: Implement a hierarchy
+Create an `OPERATIONAL` superstate that contains `MOVING` and `STOPPED`, with a global transition to `IDLE` when a stop button is pressed.
 
-### Ejercicio 3: Añadir tercera región ortogonal
-En `fsm_orthogonal_example.cpp`, añadir `LightsFSM` con estados `ON`/`OFF` que parpadeen cuando la batería esté LOW.
+### Exercise 3: Add a third orthogonal region
+In `fsm_orthogonal_example.cpp`, add a `LightsFSM` with `ON`/`OFF` states that blink when the battery is LOW.
 
 ---
 
-## 📚 Referencias y Documentación Adicional
+## 📚 References and Additional Documentation
 
-### Documentación del paquete
-- **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - Referencia rápida de launch files y remappings 🚀
-- **[GUIA_PROFESOR.md](GUIA_PROFESOR.md)** - Guía pedagógica con timing de clase
-- **[EJEMPLOS_USO.md](EJEMPLOS_USO.md)** - Casos de uso detallados con Gazebo y múltiples robots
-- **[ALINEACION_LIBRO.md](ALINEACION_LIBRO.md)** - Correspondencia exacta con capítulos del libro
-- **[ARQUITECTURA_CODIGO.md](ARQUITECTURA_CODIGO.md)** - Explicación de la separación headers/implementation
+### Package documentation
+- **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - Quick reference for launch files and remappings 🚀
+- **[GUIA_PROFESOR.md](GUIA_PROFESOR.md)** - Teaching guide with class timing
+- **[EJEMPLOS_USO.md](EJEMPLOS_USO.md)** - Detailed use cases with Gazebo and multiple robots
+- **[ALINEACION_LIBRO.md](ALINEACION_LIBRO.md)** - Exact correspondence with the book chapters
+- **[ARQUITECTURA_CODIGO.md](ARQUITECTURA_CODIGO.md)** - Explanation of the headers/implementation split
 
-### Material teórico
-- **Libro ASR**: Capítulo 7 - Generación de comportamientos I: máquinas de estados finitos
-- **Práctica 4**: Navegación con Nav2 y patrullaje mediante FSM
+### Theory material
+- **ASR book**: Chapter 7 - Behavior generation I: finite state machines
+- **Lab 4**: Navigation with Nav2 and patrolling with an FSM
 - **Harel, D. (1987)**: "Statecharts: A visual formalism for complex systems"
 
 ---
 
-## 👨‍🏫 Para el profesor
+## 👨‍🏫 For the instructor
 
-### Material complementario
+### Complementary material
 
-Estos ejemplos se pueden complementar con:
+These examples can be complemented with:
 
-1. **Diagramas de estados**: Dibuje en pizarra la FSM mientras ejecuta el código
-2. **Comparación temporal**: Muestre logs lado a lado de Ejemplo 1 vs 2
-3. **Cálculo de complejidad**: Haga que los alumnos calculen estados combinados
+1. **State diagrams**: Draw the FSM on the board while running the code
+2. **Side-by-side comparison**: Show the logs of Example 1 vs 2 side by side
+3. **Complexity calculation**: Have the students compute the combined states
 
-### Tiempos recomendados
+### Recommended timing
 
-- Ejemplo 1: 10-15 minutos (introducción)
-- Ejemplo 2: 20-25 minutos (concepto clave)
-- Ejemplo 3: 15-20 minutos (avanzado)
+- Example 1: 10-15 minutes (introduction)
+- Example 2: 20-25 minutes (key concept)
+- Example 3: 15-20 minutes (advanced)
 
-**Total**: ~50 minutos de sesión práctica
+**Total**: ~50 minutes of hands-on session
 
 ---
 
-## 📧 Contacto
+## 📧 Contact
 
-Para preguntas sobre estos ejemplos, contactar al equipo docente de ASR.
+For questions about these examples, contact the ASR teaching team.

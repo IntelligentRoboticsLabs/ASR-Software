@@ -22,35 +22,35 @@ namespace bt_examples
 {
 
 /**
- * @brief Expande referencias del blackboard en un texto.
+ * @brief Expands blackboard references in a text.
  * 
- * Reemplaza {variable} por el valor de la variable en el blackboard.
- * Ejemplo: "Hola {nombre}" -> "Hola Juan" si nombre="Juan"
+ * Replaces {variable} with the value of the variable in the blackboard.
+ * Example: "Hello {name}" -> "Hello Juan" if name="Juan"
  * 
- * @param text Texto con variables entre llaves
- * @param blackboard Blackboard del árbol de comportamiento
- * @return Texto con variables expandidas
+ * @param text Text with variables in braces
+ * @param blackboard Blackboard of the behavior tree
+ * @return Text with the variables expanded
  */
 std::string expandBlackboardVariables(
   const std::string & text,
   const BT::Blackboard::Ptr & blackboard);
 
 /**
- * @brief Formatea una lista separada por punto y coma en lenguaje natural.
+ * @brief Formats a semicolon-separated list in natural language.
  * 
- * Ejemplo: "agua;café;té" -> "agua, café y té"
+ * Example: "water;coffee;tea" -> "water, coffee and tea"
  * 
- * @param text Texto con elementos separados por punto y coma
- * @return Texto formateado como lista en lenguaje natural
+ * @param text Text with items separated by semicolons
+ * @return Text formatted as a natural-language list
  */
 std::string formatSemicolonList(const std::string & text);
 
 /**
- * @brief Aplica todos los formateos de texto (expande variables y formatea listas).
+ * @brief Applies all text formatting (expands variables and formats lists).
  * 
- * @param text Texto a formatear
- * @param blackboard Blackboard del árbol de comportamiento
- * @return Texto completamente formateado
+ * @param text Text to format
+ * @param blackboard Blackboard of the behavior tree
+ * @return Fully formatted text
  */
 std::string formatText(
   const std::string & text,

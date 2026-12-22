@@ -3,12 +3,12 @@
       main_tree_to_execute="DrinkOrder">
   <BehaviorTree ID="DrinkOrder">
     <Sequence name="DrinkOrderSequence">
-      <SayText text="¿Qué quieres beber?"/>
+      <SayText text="What would you like to drink?"/>
       <ListenText recognized_text="{order}"/>
-      <ExtractInfo interest="bebida"
+      <ExtractInfo interest="drink"
                    full_text="{order}"
                    extracted_info="{drink_order}"/>
-      <SayText text="Has dicho que quieres {drink_order}. Perfecto."/>
+      <SayText text="You said you want {drink_order}. Perfect."/>
     </Sequence>
   </BehaviorTree>
 

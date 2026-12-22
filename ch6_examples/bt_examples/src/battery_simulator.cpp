@@ -1,6 +1,6 @@
 // Copyright 2026 Intelligent Robotics Lab
 // Licensed under the Apache License, Version 2.0
-// Simulador de batería para BT bump-and-go (idéntico a FSM)
+// Battery simulator for the bump-and-go BT (identical to the FSM one)
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/battery_state.hpp"
@@ -18,7 +18,7 @@
     double publish_rate = 10.0;
     drain_rate_ = 100.0 / (drain_time_ * publish_rate);
     RCLCPP_INFO(this->get_logger(),
-      "Simulador de batería iniciado - Tiempo de drenaje: %.1f s (%.4f%%/ciclo)",
+      "Battery simulator started - Drain time: %.1f s (%.4f%%/cycle)",
       drain_time_, drain_rate_);
     battery_pub_ = this->create_publisher<sensor_msgs::msg::BatteryState>(
       "/battery_state", 10);
@@ -51,17 +51,17 @@
     static int last_log_percentage = 100;
     int current_percentage_int = static_cast<int>(battery_percentage_);
     if (current_percentage_int % 10 == 0 && current_percentage_int != last_log_percentage) {
-      RCLCPP_INFO(this->get_logger(), "Batería: %.1f%% (%.2fV)", battery_percentage_, msg.voltage);
+      RCLCPP_INFO(this->get_logger(), "Battery: %.1f%% (%.2fV)", battery_percentage_, msg.voltage);
       last_log_percentage = current_percentage_int;
     }
     if (battery_percentage_ <= 20.0 && battery_percentage_ > 19.5) {
-      RCLCPP_WARN(this->get_logger(), "⚠️  Batería BAJA: %.1f%%", battery_percentage_);
+      RCLCPP_WARN(this->get_logger(), "⚠️  Battery LOW: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 10.0 && battery_percentage_ > 9.5) {
-      RCLCPP_ERROR(this->get_logger(), "🔴 Batería CRÍTICA: %.1f%%", battery_percentage_);
+      RCLCPP_ERROR(this->get_logger(), "🔴 Battery CRITICAL: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 0.01 && !depleted_logged_) {
-      RCLCPP_FATAL(this->get_logger(), "💀 Batería AGOTADA");
+      RCLCPP_FATAL(this->get_logger(), "💀 Battery DEPLETED");
       depleted_logged_ = true;
     }
   }
@@ -71,7 +71,7 @@
     if (msg->data) {
       battery_percentage_ = 100.0;
       depleted_logged_ = false;
-      RCLCPP_INFO(this->get_logger(), "Robot en cargador: batería al 100%%");
+      RCLCPP_INFO(this->get_logger(), "Robot at charger: battery at 100%%");
     }
   }
 

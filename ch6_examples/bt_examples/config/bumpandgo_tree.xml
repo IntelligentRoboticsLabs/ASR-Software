@@ -3,10 +3,11 @@
   BTCPP_format="4" 
   main_tree_to_execute="BumpAndGo">
   <BehaviorTree ID="BumpAndGo">
-    <!-- Raíz: ReactiveFallback para priorizar batería baja (se reevalúa en cada tick) -->
+    <!-- Root: ReactiveFallback, so that low battery takes priority;
+         it is reevaluated at every tick -->
     <ReactiveFallback name="MainLoop">
       
-      <!-- Rama 1: Si batería baja, ir a cargar -->
+      <!-- Branch 1: If battery is low, go to charging -->
       <Sequence name="BatteryManagement">
         <IsBatteryLow threshold="0.10" />
         <ReturnToCharger 
@@ -14,10 +15,10 @@
           charger_y="{charger_y}" />
       </Sequence>
       
-      <!-- Rama 2: Bucle continuo de bump-and-go mientras batería OK -->
+      <!-- Branch 2: Continuous bump-and-go loop while battery is OK -->
       <ReactiveFallback name="BumpAndGoLoop">
         
-        <!-- Si detecta obstáculo, maniobra de recuperación -->
+        <!-- If an obstacle is detected, perform a recovery maneuver -->
         <Sequence name="ObstacleRecovery">
           <IsObstacleNear 
             threshold="0.5" 
@@ -32,7 +33,7 @@
           </Sequence>
         </Sequence>
         
-        <!-- Si no hay obstáculo, simplemente avanzar -->
+        <!-- If there is no obstacle, simply move forward -->
         <MoveForward speed="0.3" />
         
       </ReactiveFallback>

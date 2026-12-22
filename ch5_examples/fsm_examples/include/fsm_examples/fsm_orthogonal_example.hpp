@@ -1,6 +1,6 @@
 /**
  * @file fsm_orthogonal_example.hpp
- * @brief Declaraciones para el ejemplo de FSM con descomposición ortogonal
+ * @brief Declarations for the FSM example with orthogonal decomposition
  */
 
 #ifndef FSM_EXAMPLES__FSM_ORTHOGONAL_EXAMPLE_HPP_
@@ -20,7 +20,7 @@ namespace fsm_examples
 class OrthogonalRobot;
 
 // ============================================================================
-// REGIÓN 1: FSM DE NAVEGACIÓN
+// REGION 1: NAVIGATION FSM
 // ============================================================================
 
 class NavState
@@ -70,7 +70,7 @@ public:
 };
 
 // ============================================================================
-// REGIÓN 2: FSM DE BATERÍA
+// REGION 2: BATTERY FSM
 // ============================================================================
 
 class BatteryState
@@ -118,7 +118,7 @@ public:
 };
 
 // ============================================================================
-// MÁQUINAS DE ESTADOS GENÉRICAS
+// GENERIC STATE MACHINES
 // ============================================================================
 
 template<typename T>
@@ -142,7 +142,7 @@ public:
     T* next_state = current_state_->check_transitions();
     
     if (next_state != nullptr) {
-      RCLCPP_INFO(logger_, "[%s] Transición: %s -> %s",
+      RCLCPP_INFO(logger_, "[%s] Transition: %s -> %s",
                   region_name_.c_str(),
                   current_state_->get_name().c_str(),
                   next_state->get_name().c_str());
@@ -166,25 +166,25 @@ public:
 };
 
 // ============================================================================
-// NODO ROBOT CON DOS FSM ORTOGONALES
+// ROBOT NODE WITH TWO ORTHOGONAL FSMs
 // ============================================================================
 
 class OrthogonalRobot : public rclcpp::Node
 {
-  // Dos FSM independientes (regiones ortogonales)
+  // Two independent FSMs (orthogonal regions)
   GenericStateMachine<NavState>* nav_fsm_;
   GenericStateMachine<BatteryState>* battery_fsm_;
   
-  // Variables de estado compartidas
+  // Variables shared by both regions
   double min_distance_ = 10.0;
   double battery_percentage_ = 100.0;
   bool start_button_pressed_ = false;
   
-  // COORDINACIÓN ENTRE REGIONES ORTOGONALES:
-  // La FSM de batería modula top_speed_ según el nivel de carga
-  // La FSM de navegación usa top_speed_ como límite máximo
-  // Esto mantiene ortogonalidad: no hay acoplamiento directo entre FSM
-  double top_speed_ = 0.3;  // Velocidad máxima permitida por el sistema
+  // COORDINATION BETWEEN ORTHOGONAL REGIONS:
+  // The battery FSM modulates top_speed_ according to the charge level
+  // The navigation FSM uses top_speed_ as the maximum limit
+  // This keeps orthogonality: there is no direct coupling between FSMs
+  double top_speed_ = 0.3;  // Max speed, limited by the battery FSM
   
   const double OBSTACLE_THRESHOLD = 0.5;
   const double BATTERY_LOW_THRESHOLD = 30.0;
@@ -200,7 +200,7 @@ public:
   OrthogonalRobot();
   ~OrthogonalRobot();
 
-  // Interfaz pública para que los estados accedan a la información
+  // Public interface so states can access the information
   double get_min_distance() const { return min_distance_; }
   double get_battery_percentage() const { return battery_percentage_; }
   double get_obstacle_threshold() const { return OBSTACLE_THRESHOLD; }
@@ -209,7 +209,7 @@ public:
   bool is_start_pressed() const { return start_button_pressed_; }
   void clear_start_button() { start_button_pressed_ = false; }
   
-  // Acceso a velocidad máxima permitida (modulada por FSM de batería)
+  // Access to the maximum allowed speed (modulated by the battery FSM)
   double get_top_speed() const { return top_speed_; }
   void set_top_speed(double speed) { top_speed_ = speed; }
   
@@ -226,8 +226,8 @@ private:
 };
 
 // ============================================================================
-// SIMULACIÓN DE ENTRADA
-// (la batería la publica el nodo battery_simulator, que lanza el launch file)
+// INPUT SIMULATION
+// (the battery is published by the battery_simulator node, started by the launch file)
 // ============================================================================
 
 class SimulatedInputOrthogonal : public rclcpp::Node

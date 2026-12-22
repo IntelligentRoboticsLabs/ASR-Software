@@ -28,19 +28,19 @@ ListenTextAction::ListenTextAction(
 
 BT::NodeStatus ListenTextAction::onStart()
 {
-  // Esperar a que el servidor de la acción esté disponible
+  // Wait for the action server to be available
   if (!stt_client_->wait_for_action_server(std::chrono::seconds(1))) {
     RCLCPP_ERROR(node_->get_logger(), "STT action (/stt_action) not available");
     return BT::NodeStatus::FAILURE;
   }
 
-  // El servidor deja de grabar si nadie EMPIEZA a hablar en max_wait segundos
+  // The server stops recording if nobody STARTS speaking within max_wait seconds
   Listen::Goal goal;
   goal.max_wait = static_cast<float>(getInput<double>("max_wait").value_or(10.0));
 
   RCLCPP_INFO(node_->get_logger(), "Listening for speech...");
 
-  // Enviar el goal SIN BLOQUEAR: onRunning() consulta si ha terminado
+  // Send the goal WITHOUT BLOCKING: onRunning() checks whether it has finished
   call_ = std::make_unique<hri_client::ActionCall<Listen>>(stt_client_, goal);
 
   return BT::NodeStatus::RUNNING;
@@ -50,7 +50,7 @@ BT::NodeStatus ListenTextAction::onRunning()
 {
   auto finished = call_->poll();
   if (!finished) {
-    return BT::NodeStatus::RUNNING;  // Escuchando o transcribiendo
+    return BT::NodeStatus::RUNNING;  // Listening or transcribing
   }
   call_.reset();
 
@@ -67,14 +67,14 @@ BT::NodeStatus ListenTextAction::onRunning()
 
   RCLCPP_INFO(node_->get_logger(), "Recognized: '%s'", result->text.c_str());
 
-  // Escribir el texto reconocido en el puerto de salida
+  // Write the recognized text to the output port
   setOutput("recognized_text", result->text);
   return BT::NodeStatus::SUCCESS;
 }
 
 void ListenTextAction::onHalted()
 {
-  // Si el árbol interrumpe este nodo, el robot deja de grabar
+  // If the tree halts this node, the robot stops recording
   RCLCPP_WARN(node_->get_logger(), "STT action halted");
   if (call_) {
     call_->cancel();

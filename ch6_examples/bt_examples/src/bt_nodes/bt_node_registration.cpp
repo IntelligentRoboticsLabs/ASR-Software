@@ -14,8 +14,8 @@
 #include "bt_examples/bt_nodes/extract_info_client_action.hpp"
 
 void register_bt_nodes(BT::BehaviorTreeFactory& factory) {
-  // Registrar nodos que obtienen 'node' y 'hri_client' de la blackboard
-  // No se necesitan lambdas al no necesitar pasar argumentos adicionales al constructor
+  // Register nodes that get 'node' and 'hri_client' from the blackboard
+  // No lambdas are needed, since no extra arguments are passed to the constructor
   factory.registerNodeType<IsObstacleNearCondition>("IsObstacleNear");
   factory.registerNodeType<IsBatteryLowCondition>("IsBatteryLow");
   factory.registerNodeType<BackUpAction>("BackUp");
@@ -30,7 +30,7 @@ void register_bt_nodes(BT::BehaviorTreeFactory& factory) {
   factory.registerNodeType<ListenTextClientAction>("ListenTextClient");
   factory.registerNodeType<ExtractInfoClientAction>("ExtractInfoClient");
 
-  // Registrar decorador RetryNode (Timeout ya está built-in)
+  // Register the RetryNode decorator (Timeout is already built in)
   factory.registerBuilder<BT::RetryNode>(
     "RetryNode",
     [&](const std::string& name, const BT::NodeConfiguration& config) {

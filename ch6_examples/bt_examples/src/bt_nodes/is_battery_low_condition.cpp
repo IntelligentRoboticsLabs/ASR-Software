@@ -25,11 +25,11 @@ BT::NodeStatus IsBatteryLowCondition::tick() {
   getInput("threshold", threshold);
   
   if (!last_battery_) {
-    // Si no hay datos de batería, asumimos que está bien
+    // If there is no battery data, we assume it's fine
     return BT::NodeStatus::FAILURE;
   }
   
-  // BatteryState.percentage va de 0.0 a 1.0 (0% a 100%)
+  // BatteryState.percentage ranges from 0.0 to 1.0 (0% to 100%)
   bool is_low = last_battery_->percentage < threshold;
   
   if (is_low) {

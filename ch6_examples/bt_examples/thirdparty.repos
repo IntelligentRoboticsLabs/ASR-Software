@@ -1,5 +1,5 @@
-# Ver thirdparty.repos en la raíz del repositorio (README.md). BehaviorTree.CPP se
-# instala con rosdep (ros-jazzy-behaviortree-cpp).
+# See thirdparty.repos at the root of the repository (README.md). BehaviorTree.CPP is
+# installed with rosdep (ros-jazzy-behaviortree-cpp).
 repositories:
   simple_hri:
     type: git

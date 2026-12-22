@@ -1,11 +1,11 @@
 /**
  * @file fsm_orthogonal_example.cpp
- * @brief Ejemplo 3: FSM con descomposición ortogonal - Implementación
+ * @brief Example 3: FSM with orthogonal decomposition - Implementation
  * 
- * Este ejemplo ilustra cómo evitar la explosión combinatoria de estados
- * mediante la descomposición ortogonal propuesta por Harel (Statecharts).
+ * This example illustrates how to avoid the combinatorial explosion of states
+ * through the orthogonal decomposition proposed by Harel (Statecharts).
  * 
- * Basado en el Capítulo 7 del libro ASR - Sección "El problema de la concurrencia"
+ * Based on Chapter 7 of the ASR book - Section "The concurrency problem"
  */
 
 #include "fsm_examples/fsm_orthogonal_example.hpp"
@@ -14,12 +14,12 @@ namespace fsm_examples
 {
 
 // ============================================================================
-// IMPLEMENTACIÓN DE OrthogonalRobot
+// IMPLEMENTATION OF OrthogonalRobot
 // ============================================================================
 
 OrthogonalRobot::OrthogonalRobot() : Node("orthogonal_robot")
   {
-    // Suscripciones
+    // Subscriptions
     laser_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
       "/scan", 10,
       std::bind(&OrthogonalRobot::laser_callback, this, std::placeholders::_1));
@@ -28,28 +28,28 @@ OrthogonalRobot::OrthogonalRobot() : Node("orthogonal_robot")
       "/battery_state", 10,
       std::bind(&OrthogonalRobot::battery_callback, this, std::placeholders::_1));
     
-    // Publicadores
+    // Publishers
     vel_pub_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
     
-    // Timer para el ciclo de control
+    // Timer for the control loop
     timer_ = this->create_wall_timer(
       std::chrono::milliseconds(100),
       std::bind(&OrthogonalRobot::control_cycle, this));
     
-    // Timer para mostrar estado combinado
+    // Timer to show the combined state
     status_timer_ = this->create_wall_timer(
       std::chrono::seconds(3),
       std::bind(&OrthogonalRobot::print_status, this));
     
-    // Inicializar ambas FSM en sus estados iniciales
+    // Initialize both FSMs in their initial states
     nav_fsm_ = new GenericStateMachine<NavState>(
-      new NavIdleState(this), this->get_logger(), "NAVEGACIÓN");
+      new NavIdleState(this), this->get_logger(), "NAVIGATION");
     
     battery_fsm_ = new GenericStateMachine<BatteryState>(
-      new BatteryOKState(this), this->get_logger(), "BATERÍA");
+      new BatteryOKState(this), this->get_logger(), "BATTERY");
     
     RCLCPP_INFO(this->get_logger(), 
-                "FSM Ortogonal iniciada: %s + %s",
+                "Orthogonal FSM started: %s + %s",
                 nav_fsm_->get_current_state_name().c_str(),
                 battery_fsm_->get_current_state_name().c_str());
   }
@@ -87,15 +87,16 @@ void OrthogonalRobot::battery_callback(const sensor_msgs::msg::BatteryState::Sha
 
 void OrthogonalRobot::control_cycle()
 {
-  // CLAVE ARQUITECTÓNICA: Ambas FSM se ejecutan en el mismo ciclo
-  // Cada una gestiona su dimensión ortogonal del comportamiento
+  // ARCHITECTURAL KEY: Both FSMs run in the same cycle
+  // Each one manages its orthogonal dimension of the behavior
   // 
-  // COORDINACIÓN SIN ROMPER ORTOGONALIDAD:
-  // - FSM batería: modula top_speed_ según nivel de carga (restricción del sistema)
-  // - FSM navegación: decide movimiento publicando velocidad <= top_speed_
-  // - No hay acoplamiento directo: comparten variable de estado del robot
+  // COORDINATION WITHOUT BREAKING ORTHOGONALITY:
+  // - Battery FSM: modulates top_speed_ according to charge level (system constraint)
+  // - Navigation FSM: decides movement, publishing velocity <= top_speed_
+  // - No direct coupling: they share a robot state variable
   // 
-  // Orden de ejecución: batería primero para actualizar top_speed antes de navegación
+  // KEY: Battery executes first to update constraints (top_speed_)
+  // before navigation generates commands
   battery_fsm_->step();
   nav_fsm_->step();
 }
@@ -103,7 +104,7 @@ void OrthogonalRobot::control_cycle()
 void OrthogonalRobot::print_status()
 {
   RCLCPP_INFO(this->get_logger(), 
-              "Estado combinado: [%s] + [%s] | Batería: %.1f%% | Obstáculo: %.2fm",
+              "Combined state: [%s] + [%s] | Battery: %.1f%% | Obstacle: %.2fm",
               nav_fsm_->get_current_state_name().c_str(),
               battery_fsm_->get_current_state_name().c_str(),
               battery_percentage_,
@@ -111,20 +112,20 @@ void OrthogonalRobot::print_status()
 }
 
 // ============================================================================
-// IMPLEMENTACIÓN DE ESTADOS DE NAVEGACIÓN
+// IMPLEMENTATION OF THE NAVIGATION STATES
 // ============================================================================
 
 NavIdleState::NavIdleState(OrthogonalRobot* r) : robot_(r) {}
 
 void NavIdleState::on_entry()
 {
-  RCLCPP_INFO(robot_->get_logger(), "[NAV] Entrando en IDLE - Deteniendo motores");
+  RCLCPP_INFO(robot_->get_logger(), "[NAV] Entering IDLE - Stopping motors");
   robot_->publish_velocity(0.0, 0.0);
 }
 
 void NavIdleState::on_do()
 {
-  // Mantener detenido
+  // Remain stopped
   robot_->publish_velocity(0.0, 0.0);
 }
 
@@ -141,15 +142,15 @@ NavMovingState::NavMovingState(OrthogonalRobot* r) : robot_(r) {}
 
 void NavMovingState::on_entry()
 {
-  RCLCPP_INFO(robot_->get_logger(), "[NAV] Entrando en MOVING - Iniciando movimiento");
+  RCLCPP_INFO(robot_->get_logger(), "[NAV] Entering MOVING - Starting movement");
 }
 
 void NavMovingState::on_do()
 {
-  // COORDINACIÓN ENTRE REGIONES ORTOGONALES SIN ROMPER ORTOGONALIDAD:
-  // La FSM de navegación publica la velocidad máxima permitida por el sistema
-  // La FSM de batería modula top_speed según el nivel de carga
-  // Si batería crítica, top_speed será 0.0 y el robot se detendrá automáticamente
+  // COORDINATION BETWEEN ORTHOGONAL REGIONS WITHOUT BREAKING ORTHOGONALITY:
+  // The navigation FSM publishes the maximum speed allowed by the system
+  // The battery FSM modulates top_speed according to the charge level
+  // If the battery is critical, top_speed will be 0.0 and the robot stops automatically
   robot_->publish_velocity(robot_->get_top_speed(), 0.0);
 }
 
@@ -163,7 +164,7 @@ NavState* NavMovingState::check_transitions()
 
 void NavMovingState::on_exit()
 {
-  RCLCPP_INFO(robot_->get_logger(), "[NAV] Saliendo de MOVING - Frenando");
+  RCLCPP_INFO(robot_->get_logger(), "[NAV] Exiting MOVING - Braking");
   robot_->publish_velocity(0.0, 0.0);
 }
 
@@ -171,14 +172,14 @@ NavStoppedState::NavStoppedState(OrthogonalRobot* r) : robot_(r) {}
 
 void NavStoppedState::on_entry()
 {
-  RCLCPP_WARN(robot_->get_logger(), "[NAV] Entrando en STOPPED - Obstáculo detectado");
+  RCLCPP_WARN(robot_->get_logger(), "[NAV] Entering STOPPED - Obstacle detected");
   entry_time_ = robot_->get_clock()->now();
   robot_->publish_velocity(0.0, 0.0);
 }
 
 void NavStoppedState::on_do()
 {
-  // Mantener detenido
+  // Remain stopped
   robot_->publish_velocity(0.0, 0.0);
 }
 
@@ -193,20 +194,20 @@ NavState* NavStoppedState::check_transitions()
 }
 
 // ============================================================================
-// IMPLEMENTACIÓN DE ESTADOS DE BATERÍA
+// IMPLEMENTATION OF THE BATTERY STATES
 // ============================================================================
 
 BatteryOKState::BatteryOKState(OrthogonalRobot* r) : robot_(r) {}
 
 void BatteryOKState::on_entry()
 {
-  RCLCPP_INFO(robot_->get_logger(), "[BAT] Batería en nivel óptimo - Velocidad máxima permitida");
-  robot_->set_top_speed(0.3);  // Velocidad normal
+  RCLCPP_INFO(robot_->get_logger(), "[BAT] Battery at optimal level - Maximum speed allowed");
+  robot_->set_top_speed(0.3);  // Normal speed
 }
 
 void BatteryOKState::on_do()
 {
-  // Mantener velocidad máxima normal
+  // Keep the normal maximum speed
   robot_->set_top_speed(0.3);
 }
 
@@ -222,13 +223,13 @@ BatteryLowState::BatteryLowState(OrthogonalRobot* r) : robot_(r) {}
 
 void BatteryLowState::on_entry()
 {
-  RCLCPP_WARN(robot_->get_logger(), "[BAT] ⚠️  Batería baja - Reduciendo velocidad máxima a 0.15 m/s");
-  robot_->set_top_speed(0.15);  // Reducir velocidad para ahorrar energía
+  RCLCPP_WARN(robot_->get_logger(), "[BAT] ⚠️  Low battery - Reducing maximum speed to 0.15 m/s");
+  robot_->set_top_speed(0.15);  // Reduce speed to save energy
 }
 
 void BatteryLowState::on_do()
 {
-  // Mantener velocidad reducida
+  // Keep the reduced speed
   robot_->set_top_speed(0.15);
 }
 
@@ -247,13 +248,13 @@ BatteryCriticalState::BatteryCriticalState(OrthogonalRobot* r) : robot_(r) {}
 
 void BatteryCriticalState::on_entry()
 {
-  RCLCPP_ERROR(robot_->get_logger(), "[BAT] 🔴 BATERÍA CRÍTICA - Velocidad máxima = 0 (sistema detenido)");
-  robot_->set_top_speed(0.0);  // Bloquear movimiento por seguridad
+  RCLCPP_ERROR(robot_->get_logger(), "[BAT] 🔴 BATTERY CRITICAL - Max speed = 0 (system stopped)");
+  robot_->set_top_speed(0.0);  // Set maximum speed to zero for safety
 }
 
 void BatteryCriticalState::on_do()
 {
-  // Mantener velocidad máxima en cero
+  // Maintain zero speed limit
   robot_->set_top_speed(0.0);
 }
 
@@ -266,7 +267,7 @@ BatteryState* BatteryCriticalState::check_transitions()
 }
 
 // ============================================================================
-// IMPLEMENTACIÓN DE SimulatedInputOrthogonal
+// IMPLEMENTATION OF SimulatedInputOrthogonal
 // ============================================================================
 
 SimulatedInputOrthogonal::SimulatedInputOrthogonal(std::shared_ptr<OrthogonalRobot> robot) 
@@ -275,7 +276,7 @@ SimulatedInputOrthogonal::SimulatedInputOrthogonal(std::shared_ptr<OrthogonalRob
   timer_ = this->create_wall_timer(
     std::chrono::seconds(5),
     [this]() { 
-      RCLCPP_INFO(this->get_logger(), ">>> Simulando presión de botón START...");
+      RCLCPP_INFO(this->get_logger(), ">>> Simulating START button press...");
       robot_->simulate_start_button();
       timer_->cancel();
     });
@@ -300,27 +301,27 @@ int main(int argc, char** argv)
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "EJEMPLO 3: FSM con descomposición ortogonal");
+              "EXAMPLE 3: FSM with orthogonal decomposition");
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "Este nodo implementa DOS FSM independientes:");
+              "This node implements TWO independent FSMs:");
   RCLCPP_INFO(robot_node->get_logger(), 
               "  1. NavigationFSM (IDLE/MOVING/STOPPED)");
   RCLCPP_INFO(robot_node->get_logger(), 
               "  2. BatteryFSM (OK/LOW/CRITICAL)");
   RCLCPP_INFO(robot_node->get_logger(), " ");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "Ventaja arquitectónica:");
+              "Architectural advantage:");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "  Sin ortogonalidad: 3×3 = 9 estados combinados");
+              "  Without orthogonality: 3×3 = 9 combined states");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "  Con ortogonalidad: 3+3 = 6 estados independientes");
+              "  With orthogonality: 3+3 = 6 independent states");
   RCLCPP_INFO(robot_node->get_logger(), " ");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "Observe cómo ambas FSM operan simultáneamente");
+              "Notice how both FSMs operate simultaneously");
   RCLCPP_INFO(robot_node->get_logger(), 
-              "sin interferir entre sí");
+              "without interfering with each other");
   RCLCPP_INFO(robot_node->get_logger(), 
               "===========================================");
   

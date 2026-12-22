@@ -8,7 +8,7 @@ ReturnToChargerAction::ReturnToChargerAction(
   if (!config.blackboard->get("node", node_)) {
     throw BT::RuntimeError("Missing required node in blackboard");
   }
-  // La capacidad de navegación: el cliente vive mientras viva este nodo del árbol
+  // Navigation capability: the client lives as long as this tree node
   nav_client_ = std::make_shared<NavigationClient>(node_.get());
   robot_in_charger_pub_ =
     node_->create_publisher<std_msgs::msg::Bool>("/robot_in_charger", 1);
@@ -22,7 +22,7 @@ BT::PortsList ReturnToChargerAction::providedPorts() {
 }
 
 BT::NodeStatus ReturnToChargerAction::onStart() {
-  // Leer la posición del cargador cada vez que el nodo empieza
+  // Read the charger position every time the node starts
   if (!getInput("charger_x", charger_x_) ||
       !getInput("charger_y", charger_y_)) {
     RCLCPP_ERROR(node_->get_logger(), "Missing charger position");
@@ -35,12 +35,12 @@ BT::NodeStatus ReturnToChargerAction::onStart() {
 }
 
 BT::NodeStatus ReturnToChargerAction::onRunning() {
-  // 1. Esperar a que Nav2 esté disponible
+  // 1. Wait until Nav2 is available
   if (!nav_client_->wait_until_ready(std::chrono::seconds(1))) {
     return BT::NodeStatus::RUNNING;
   }
 
-  // 2. Enviar el objetivo (la pose del cargador) una sola vez
+  // 2. Send the goal (the charger pose) only once
   if (!goal_sent_) {
     auto target_pose = nav_client_->create_pose_stamped(
       charger_x_, charger_y_, 0.0);
@@ -49,7 +49,7 @@ BT::NodeStatus ReturnToChargerAction::onRunning() {
     return BT::NodeStatus::RUNNING;
   }
 
-  // 3. Objetivo terminado (COMPLETED, ERROR, TIMEOUT o CANCELED)
+  // 3. Goal finished (COMPLETED, ERROR, TIMEOUT, or CANCELED)
   if (nav_client_->is_navigation_done()) {
     auto state = nav_client_->get_navigation_state();
     if (state != NavigationState::COMPLETED) {
@@ -64,11 +64,11 @@ BT::NodeStatus ReturnToChargerAction::onRunning() {
     return BT::NodeStatus::SUCCESS;
   }
 
-  return BT::NodeStatus::RUNNING;  // Sigue navegando
+  return BT::NodeStatus::RUNNING;  // Still navigating
 }
 
 void ReturnToChargerAction::onHalted() {
-  // Detenido por el árbol: cancelar el objetivo (si hay uno en curso)
+  // Halted by the tree: cancel the goal (if one is in progress)
   nav_client_->cancel_navigation();
   goal_sent_ = false;
 }

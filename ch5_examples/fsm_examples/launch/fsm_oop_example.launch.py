@@ -1,6 +1,6 @@
 """
-Launch file para fsm_oop_example con remappings configurables
-Incluye nodo de simulación de entrada de usuario
+Launch file for fsm_oop_example with configurable remappings
+Includes a user input simulation node
 """
 
 from launch import LaunchDescription
@@ -10,31 +10,31 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    # Argumentos de lanzamiento
+    # Launch arguments
     cmd_vel_topic_arg = DeclareLaunchArgument(
         'cmd_vel_topic',
         default_value='/cmd_vel',
-        description='Topic para publicar comandos de velocidad'
+        description='Topic to publish velocity commands'
     )
     
     scan_topic_arg = DeclareLaunchArgument(
         'scan_topic',
         default_value='/scan_raw',
-        description='Topic para recibir datos del láser'
+        description='Topic to receive laser data'
     )
     
     use_sim_time_arg = DeclareLaunchArgument(
         'use_sim_time',
         default_value='true',
-        description='Usar tiempo de simulación'
+        description='Use simulation time'
     )
     
-    # Configuración
+    # Configuration
     cmd_vel_topic = LaunchConfiguration('cmd_vel_topic')
     scan_topic = LaunchConfiguration('scan_topic')
     use_sim_time = LaunchConfiguration('use_sim_time')
     
-    # Nodo del ejemplo OOP con remappings
+    # OOP example node with remappings
     oop_fsm_node = Node(
         package='fsm_examples',
         executable='fsm_oop_example',

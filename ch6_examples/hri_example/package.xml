@@ -3,7 +3,7 @@
 <package format="3">
   <name>hri_example</name>
   <version>1.0.0</version>
-  <description>Ejemplos de uso de simple_hri service clients</description>
+  <description>Usage examples of simple_hri service clients</description>
   <maintainer email="user@todo.todo">ASR Course</maintainer>
   <license>Apache-2.0</license>
 

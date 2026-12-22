@@ -28,28 +28,28 @@ ExtractInfoAction::ExtractInfoAction(
 
 BT::NodeStatus ExtractInfoAction::onStart()
 {
-  // Obtener el interés del puerto de entrada
+  // Get the interest from the input port
   std::string interest;
   if (!getInput("interest", interest)) {
     RCLCPP_ERROR(node_->get_logger(), "ExtractInfoAction: 'interest' input port is required");
     return BT::NodeStatus::FAILURE;
   }
 
-  // Obtener el texto completo del puerto de entrada (Extract no graba audio: el texto
-  // viene de ListenText)
+  // Get the full text from the input port (Extract does not record audio: the text
+  // comes from ListenText)
   std::string full_text;
   if (!getInput("full_text", full_text)) {
     RCLCPP_ERROR(node_->get_logger(), "ExtractInfoAction: 'full_text' input port is required");
     return BT::NodeStatus::FAILURE;
   }
 
-  // Esperar a que el servidor de servicio esté disponible
+  // Wait for the service server to be available
   if (!extract_client_->wait_for_service(std::chrono::seconds(1))) {
     RCLCPP_ERROR(node_->get_logger(), "Extract service not available");
     return BT::NodeStatus::FAILURE;
   }
 
-  // Crear la petición del servicio
+  // Create the service request
   auto request = std::make_shared<Extract::Request>();
   request->interest = interest;
   request->text = full_text;
@@ -57,7 +57,7 @@ BT::NodeStatus ExtractInfoAction::onStart()
   RCLCPP_INFO(
     node_->get_logger(), "Extracting '%s' from: '%s'", interest.c_str(), full_text.c_str());
 
-  // Enviar petición asíncrona
+  // Send an asynchronous request
   future_ = extract_client_->async_send_request(request);
   start_time_ = std::chrono::steady_clock::now();
 
@@ -66,7 +66,7 @@ BT::NodeStatus ExtractInfoAction::onStart()
 
 BT::NodeStatus ExtractInfoAction::onRunning()
 {
-  // Verificar timeout (30 segundos: un LLM local en CPU puede tardar)
+  // Check the timeout (30 seconds: a local LLM running on a CPU can be slow)
   auto elapsed = std::chrono::steady_clock::now() - start_time_;
   if (elapsed > std::chrono::seconds(30)) {
     RCLCPP_ERROR(node_->get_logger(), "Extract service timeout");
@@ -74,14 +74,14 @@ BT::NodeStatus ExtractInfoAction::onRunning()
     return BT::NodeStatus::FAILURE;
   }
 
-  // Verificar si el future está listo
+  // Check whether the future is ready
   if (future_ && future_->future.valid() &&
     future_->future.wait_for(std::chrono::milliseconds(0)) == std::future_status::ready)
   {
     auto response = future_->future.get();
     future_.reset();
 
-    // simple_hri devuelve "NONE" si no hay nada relevante y "ERROR..." si falla
+    // simple_hri returns "NONE" if there is nothing relevant and "ERROR..." if it fails
     if (response->result.empty() || response->result == "NONE" ||
       response->result.rfind("ERROR", 0) == 0)
     {
@@ -101,7 +101,7 @@ BT::NodeStatus ExtractInfoAction::onRunning()
 
 void ExtractInfoAction::onHalted()
 {
-  // Un servicio no se puede cancelar: se olvida la petición (la respuesta tardía se ignora)
+  // A service cannot be canceled: the request is forgotten (the late response is ignored)
   if (future_) {
     extract_client_->remove_pending_request(*future_);
     future_.reset();

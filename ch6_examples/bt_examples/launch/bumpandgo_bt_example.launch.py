@@ -9,7 +9,7 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
     pkg_share = FindPackageShare('bt_examples')
     
-    # Argumentos de lanzamiento
+    # Launch arguments
     use_sim_time_arg = DeclareLaunchArgument(
         'use_sim_time',
         default_value='true',
@@ -28,7 +28,7 @@ def generate_launch_description():
         description='Charger Y coordinate'
     )
     
-    # Nodo del behavior tree
+    # Behavior tree node
     bumpandgo_node = Node(
         package='bt_examples',
         executable='bumpandgo_bt_example',

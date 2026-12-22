@@ -17,27 +17,27 @@
 SimpleNavigationApp::SimpleNavigationApp()
 : Node("simple_navigation_app")
 {
-  // 1. Composición: La aplicación TIENE UN NavigationClient (no hereda)
-  //    Patrón: Usar capacidades como componentes en lugar de herencias múltiples
-  //    Úso de 'this': Pasamos el puntero del nodo directamente al cliente
-  //    - Es seguro porque el cliente es miembro del nodo (mismo ciclo de vida)
-  //    - No podemos usar shared_from_this() en el constructor
-  //    - El cliente usará este nodo para crear clientes, timers, logging, etc.
+  // 1. Composition: the app HAS A NavigationClient (no inheritance)
+  //    Pattern: use capabilities as components instead of multiple inheritance
+  //    Passing 'this': we pass the node pointer directly to the client
+  //    - It is safe: the client lives in the node (same lifetime)
+  //    - shared_from_this() cannot be used in the constructor
+  //    - The client uses this node to create clients, timers, logging, etc.
   nav_client_ = std::make_shared<NavigationClient>(this);
   
-  // 2. Objetivo (frame map) y tiempo máximo para alcanzarlo, como PARÁMETROS:
-  //    se cambian sin recompilar (--ros-args -p x:=... -p goal_timeout:=...)
-  //    create_pose_stamped(): construye el objetivo sin cuaterniones manuales
-  //    declare_parameter() devuelve el valor (el de por defecto o el de la línea de comandos)
+  // 2. Goal (map frame) and maximum time to reach it as PARAMETERS:
+  //    they can change without recompiling (--ros-args -p x:=... -p goal_timeout:=...)
+  //    create_pose_stamped(): builds the goal without handling quaternions by hand
+  //    declare_parameter() returns the value (default or given on the command line)
   target_pose_ = nav_client_->create_pose_stamped(
     declare_parameter("x", 6.0), declare_parameter("y", -2.0), declare_parameter("yaw", 0.0));
-  // Segundos de tiempo del ROBOT para alcanzar el objetivo; después se cancela (TIMEOUT)
+  // Seconds of ROBOT time to reach the goal; after that, the goal is canceled (TIMEOUT)
   goal_timeout_ = declare_parameter("goal_timeout", 120.0);
 
-  RCLCPP_INFO(get_logger(), "Aplicación de navegación iniciada");
+  RCLCPP_INFO(get_logger(), "Navigation application started");
   
-  // 3. Timer periódico: patron NO BLOQUEANTE
-  //    Permite que el nodo siga procesando callbacks mientras consulta estado
+  // 3. Periodic timer: NON-BLOCKING pattern
+  //    The node keeps processing callbacks while it checks the state
   timer_ = create_wall_timer(
     std::chrono::milliseconds(500),
     std::bind(&SimpleNavigationApp::control_cycle, this));
@@ -45,56 +45,56 @@ SimpleNavigationApp::SimpleNavigationApp()
 
 void SimpleNavigationApp::control_cycle()
 {
-  // FASE 1: Verificar disponibilidad de la CAPACIDAD
-  // Usa: wait_until_ready(timeout)
-  // Propósito: Asegurar que Nav2 está listo antes de enviar objetivos
+  // PHASE 1: Check that the CAPABILITY is ready
+  // Uses: wait_until_ready(timeout)
+  // Purpose: make sure Nav2 is ready before sending goals
   if (!navigation_ready_) {
     if (nav_client_->wait_until_ready(std::chrono::seconds(1))) {
-      RCLCPP_INFO(get_logger(), "Navegación preparada");
+      RCLCPP_INFO(get_logger(), "Navigation ready");
       navigation_ready_ = true;
     }
-    return;  // Seguir esperando en próxima iteración
+    return;  // Keep waiting in the next iteration
   }
   
-  // FASE 2: Activar la CAPACIDAD (enviar objetivo)
-  // Usa: start_navigation(target_pose, timeout)
-  // Propósito: Solicitar navegación de forma asíncrona (no bloquea)
+  // PHASE 2: Activate the CAPABILITY (send the goal)
+  // Uses: start_navigation(target_pose, timeout)
+  // Purpose: request navigation asynchronously (non-blocking)
   if (!goal_sent_) {
-    RCLCPP_INFO(get_logger(), "Enviando objetivo de navegación...");
+    RCLCPP_INFO(get_logger(), "Sending navigation goal...");
     nav_client_->start_navigation(target_pose_, goal_timeout_);
     goal_sent_ = true;
     return;
   }
 
-  // FASE 3: Monitorizar PROGRESO de la capacidad
-  // Usa: is_navigation_done() para verificar si la capacidad terminó (también comprueba
-  //      el timeout: si se agota, cancela el objetivo)
-  // Usa: get_navigation_feedback() para obtener información de progreso
+  // PHASE 3: Monitor the PROGRESS of the capability
+  // Uses: is_navigation_done() to check whether the capability finished (it also checks
+  //       the timeout: if it runs out, it cancels the goal)
+  // Uses: get_navigation_feedback() to get progress information
   if (!nav_client_->is_navigation_done()) {
-    // Objetivo en progreso: consultar feedback (opcional pero útil)
+    // Goal in progress: check the feedback (optional but useful)
     auto feedback = nav_client_->get_navigation_feedback();
     if (feedback) {
       RCLCPP_INFO(get_logger(), 
-                  "\t-Distancia restante: %.2f m | Tiempo: %.1f s",
+                  "\t-Distance remaining: %.2f m | Time: %.1f s",
                   feedback->distance_remaining,
                   rclcpp::Duration(feedback->navigation_time).seconds());
     }
     return;
   }
   
-  // FASE 4: Procesar RESULTADO de la capacidad
-  // Usa: get_navigation_state() para saber CÓMO terminó
-  // Propósito: Tomar decisiones según el resultado (continuar, reintentar, etc.)
+  // PHASE 4: Process the RESULT of the capability
+  // Uses: get_navigation_state() to know HOW it ended
+  // Purpose: make decisions based on the result (continue, retry, etc.)
   auto state = nav_client_->get_navigation_state();
   if (state == NavigationState::COMPLETED) {
-    RCLCPP_INFO(get_logger(), "Navegación completada con éxito");
+    RCLCPP_INFO(get_logger(), "Navigation completed successfully");
   } else {
-    // ERROR (Nav2 lo abortó o rechazó), TIMEOUT o CANCELED
-    RCLCPP_WARN(get_logger(), "Navegación fallida (%s)", to_string(state));
+    // ERROR (Nav2 aborted or rejected it), TIMEOUT, or CANCELED
+    RCLCPP_WARN(get_logger(), "Navigation failed (%s)", to_string(state));
   }
 
-  // Tarea completada: detener el timer y terminar (rclcpp::spin() retorna en main)
+  // Task completed: stop the timer and finish (rclcpp::spin() returns in main)
   timer_->cancel();
-  RCLCPP_INFO(get_logger(), "Aplicación finalizada");
+  RCLCPP_INFO(get_logger(), "Application finished");
   rclcpp::shutdown();
 }

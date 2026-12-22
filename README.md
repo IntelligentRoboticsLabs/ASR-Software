@@ -1,49 +1,49 @@
 # ASR-Software
 
-> **Rama `main`**: ROS 2 Jazzy (Ubuntu 24.04). Para ROS 2 Lyrical (Ubuntu 26.04) está la rama
-> [`lyrical`](https://github.com/IntelligentRoboticsLabs/ASR-Software/tree/lyrical), con los mismos
-> ejemplos: usa la de la distribución que tengas.
+> **`main` branch**: ROS 2 Jazzy (Ubuntu 24.04). For ROS 2 Lyrical (Ubuntu 26.04) there is the
+> [`lyrical`](https://github.com/IntelligentRoboticsLabs/ASR-Software/tree/lyrical) branch, with
+> the same examples: use the one for your distribution.
 
-Workspace de ROS 2 Jazzy de la asignatura Arquitecturas Software para Robots: nodos,
-sensores y TF, máquinas de estados, navegación, behavior trees, interacción
-humano-robot y misiones, con el robot Kobuki (real o simulado).
+ROS 2 Jazzy workspace of the Software Architectures for Robots course: nodes, sensors and
+TF, state machines, navigation, behavior trees, human-robot interaction and missions, with
+the Kobuki robot (real or simulated).
 
-| Directorio | Contenido |
+| Directory | Contents |
 | --- | --- |
-| `ch2_examples` | Programación de nodos |
-| `ch3_examples` | Sensores (cámara, láser), TF y detección de objetos con YOLO (`yolo_ros`) |
-| `ch5_examples` | Máquinas de estados y navegación (`navigation_client`, `nav2_example`) |
-| `ch6_examples` | Behavior trees, interacción humano-robot, y misiones y tareas con nodos de ciclo de vida (`hri_client`, `hri_example`, `bt_examples`, `mission_task_example`) |
-| `kobuki_robot` | Kobuki (robot real y simulador), sus drivers y los mundos de Gazebo |
-| `thirdparty` | Paquetes de terceros que se descargan con `vcs` (no están en el repositorio) |
+| `ch2_examples` | Programming nodes |
+| `ch3_examples` | Sensors (camera, laser), TF and object detection with YOLO (`yolo_ros`) |
+| `ch5_examples` | State machines and navigation (`navigation_client`, `nav2_example`) |
+| `ch6_examples` | Behavior trees, human-robot interaction, and missions and tasks with lifecycle nodes (`hri_client`, `hri_example`, `bt_examples`, `mission_task_example`) |
+| `kobuki_robot` | Kobuki (real robot and simulator), its drivers and the Gazebo worlds |
+| `thirdparty` | Third-party packages downloaded with `vcs` (not in the repository) |
 
-Los comandos usan `~/asr_ws` como directorio del workspace; puedes usar otro sustituyendo
-esa ruta. Este repositorio es el directorio `src` del workspace.
+The commands use `~/asr_ws` as the workspace directory; you can use another one by replacing
+that path. This repository is the workspace's `src` directory.
 
-## Instalación
+## Installation
 
-### Requisitos
+### Requirements
 
-- Ubuntu 24.04 con [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)
-  (variante `desktop`).
-- Unos 20 GB libres: los modelos de voz y de visión usan PyTorch.
-- Opcional, para ejecutar YOLO y Whisper en la GPU: tarjeta NVIDIA con su driver
-  (`nvidia-smi` lo muestra). Sin ella funcionan en la CPU, más despacio.
+- Ubuntu 24.04 with [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)
+  (`desktop` variant).
+- About 20 GB of free space: the speech and vision models use PyTorch.
+- Optional, to run YOLO and Whisper on the GPU: an NVIDIA card with its driver
+  (`nvidia-smi` shows it). Without one they run on the CPU, more slowly.
 
-### 1. Herramientas
+### 1. Tools
 
 ```bash
 sudo apt update
 sudo apt install -y git python3-venv python3-pip python3-rosdep python3-vcstool \
   python3-colcon-common-extensions
-[ -e /etc/ros/rosdep/sources.list.d/20-default.list ] || sudo rosdep init  # solo la primera vez
+[ -e /etc/ros/rosdep/sources.list.d/20-default.list ] || sudo rosdep init  # only the first time
 rosdep update
 ```
 
-### 2. Descargar el código
+### 2. Getting the code
 
-El repositorio va en `~/asr_ws/src`. Los paquetes de terceros (`simple_hri`) se descargan
-con `vcs` en `src/thirdparty`, que Git ignora:
+The repository goes in `~/asr_ws/src`. The third-party packages (`simple_hri`) are downloaded
+with `vcs` into `src/thirdparty`, which Git ignores:
 
 ```bash
 mkdir -p ~/asr_ws
@@ -52,7 +52,7 @@ cd ~/asr_ws/src
 vcs import < thirdparty.repos
 ```
 
-### 3. Dependencias del sistema
+### 3. System dependencies
 
 ```bash
 cd ~/asr_ws
@@ -62,22 +62,22 @@ rosdep install --from-paths src --ignore-src -r -y \
 sudo apt install -y libusb-1.0-0-dev libftdi1-dev libuvc-dev libportaudio2 alsa-utils
 ```
 
-- `rosdep` instala con `apt` las dependencias que declaran los `package.xml`: Nav2,
+- `rosdep` installs with `apt` the dependencies declared in the `package.xml` files: Nav2,
   Gazebo, BehaviorTree.CPP (`ros-jazzy-behaviortree-cpp`), PCL, OpenCV...
-- El `sudo apt install` instala lo que ningún paquete declara: las librerías USB del
-  Kobuki, PortAudio (para grabar audio) y `alsa-utils` (`aplay`, para reproducirlo).
-- `--skip-keys` indica a `rosdep` qué dependencias no debe intentar instalar:
+- The `sudo apt install` installs what no package declares: the Kobuki's USB libraries,
+  PortAudio (to record audio) and `alsa-utils` (`aplay`, to play it).
+- `--skip-keys` tells `rosdep` which dependencies it must not try to install:
 
-  | Clave | Quién la declara | Por qué se omite |
+  | Key | Declared by | Why it is skipped |
   | --- | --- | --- |
-  | `gazebo`, `gazebo_ros`, `gazebo_plugins` | `aws-robomaker-small-house-world` | Son de Gazebo clásico, que no existe en Jazzy; el mundo usa el Gazebo actual (`ros_gz_sim`), que sí se instala |
-  | `astra_camera`, `aws_robomaker_bookstore_world`, `aws_robomaker_racetrack_world`, `aws_robomaker_small_warehouse_world` | `kobuki` | Cámara y mundos opcionales que no usa la asignatura (el almacén ni siquiera existe como paquete de Jazzy) |
+  | `gazebo`, `gazebo_ros`, `gazebo_plugins` | `aws-robomaker-small-house-world` | They belong to Gazebo Classic, which does not exist in Jazzy; the world uses the current Gazebo (`ros_gz_sim`), which is installed |
+  | `astra_camera`, `aws_robomaker_bookstore_world`, `aws_robomaker_racetrack_world`, `aws_robomaker_small_warehouse_world` | `kobuki` | Optional camera and worlds that the course does not use (the warehouse does not even exist as a Jazzy package) |
 
-### 4. Entorno virtual de Python
+### 4. Python virtual environment
 
-Las dependencias Python de la interacción humano-robot (PyTorch, Whisper,
-Transformers...) y de YOLO (Ultralytics) se instalan en un entorno virtual, para no
-interferir con las del sistema:
+The Python dependencies of human-robot interaction (PyTorch, Whisper, Transformers...) and of
+YOLO (Ultralytics) are installed in a virtual environment, so they do not interfere with the
+system's packages:
 
 ```bash
 cd ~/asr_ws
@@ -87,14 +87,14 @@ source .venv/bin/activate
 python3 -m pip install -r src/requirements.txt
 ```
 
-- `--system-site-packages` permite ver los paquetes Python de ROS 2 y los que instala
-  `apt` (por ejemplo, los que acaba de instalar `rosdep`).
-- `COLCON_IGNORE` evita que `colcon` busque paquetes dentro del entorno.
-- `src/requirements.txt` reúne las dependencias de `simple_hri` y de `yolo_ros`, y
-  `colcon`: se instala dentro del entorno para que los nodos compilados usen su Python y
-  encuentren sus dependencias.
+- `--system-site-packages` makes the Python packages of ROS 2 and those installed by `apt`
+  visible (for example, the ones `rosdep` has just installed).
+- `COLCON_IGNORE` prevents `colcon` from looking for packages inside the environment.
+- `src/requirements.txt` gathers the dependencies of `simple_hri` and `yolo_ros`, and
+  `colcon`: it is installed inside the environment so that the compiled nodes use its Python
+  and find their dependencies.
 
-### 5. Compilar
+### 5. Compiling
 
 ```bash
 cd ~/asr_ws
@@ -103,13 +103,13 @@ source .venv/bin/activate
 python3 -m colcon build --symlink-install
 ```
 
-Si el equipo se queda sin memoria, compila con `--parallel-workers 1`. Para recompilar
-solo un paquete y los que necesita: `python3 -m colcon build --symlink-install
+If the computer runs out of memory, compile with `--parallel-workers 1`. To recompile
+only one package and the ones it needs: `python3 -m colcon build --symlink-install
 --packages-up-to bt_examples`.
 
-### 6. Usar el workspace
+### 6. Using the workspace
 
-En cada terminal nueva, carga ROS 2, el entorno virtual y el workspace, en este orden:
+In every new terminal, load ROS 2, the virtual environment and the workspace, in this order:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -117,19 +117,19 @@ source ~/asr_ws/.venv/bin/activate
 source ~/asr_ws/install/setup.bash
 ```
 
-Para no repetirlo, puedes añadir esas tres líneas al final de `~/.bashrc`. Comprueba que
-todo funciona con el simulador del Kobuki (ciérralo con Ctrl+C):
+To avoid repeating it, you can add those three lines to the end of `~/.bashrc`. Check that
+everything works with the Kobuki simulator (close it with Ctrl+C):
 
 ```bash
 ros2 launch kobuki simulation.launch.py
 ```
 
-## Kobuki real
+## Real Kobuki
 
-Ver con extremo cuidado [kobuki_robot/kobuki/README.md](kobuki_robot/kobuki/README.md).
+Read [kobuki_robot/kobuki/README.md](kobuki_robot/kobuki/README.md) very carefully.
 
-Para conectar el Kobuki y su láser por USB hacen falta reglas udev que den permisos a los
-dispositivos (una sola vez por equipo):
+Connecting the Kobuki and its laser over USB requires udev rules that give permissions to
+the devices (only once per computer):
 
 ```bash
 cd ~/asr_ws/src/kobuki_robot
@@ -137,49 +137,49 @@ sudo cp kobuki_ros/60-kobuki.rules rplidar_ros/scripts/rplidar.rules /etc/udev/r
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-## Varios equipos en la misma red
+## Several computers on the same network
 
-ROS 2 descubre automáticamente los nodos de otros equipos de la red. En un laboratorio eso
-hace que los robots y simuladores de distintas personas se mezclen. Para evitarlo, cada
-persona puede limitar ROS 2 a su propio equipo, o usar un dominio distinto (un número
-entre 1 y 101). Añade una de estas líneas a `~/.bashrc`:
-
-```bash
-export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST  # solo este equipo
-export ROS_DOMAIN_ID=42                         # o un número distinto por persona
-```
-
-Para comunicarse con el robot real desde otro equipo, ambos deben tener el mismo
-`ROS_DOMAIN_ID` y no usar `LOCALHOST`.
-
-## Interacción humano-robot
-
-Los ejemplos de interacción (`ch6_examples`) usan
-[`simple_hri`](https://github.com/rodperex/simple_hri): escuchar y hablar (acciones),
-extraer información y sí/no con modelos de lenguaje (servicios). Se lanza con:
+ROS 2 automatically discovers the nodes of other computers on the network. In a lab, this
+mixes up the robots and simulators of different people. To avoid it, each person can
+restrict ROS 2 to their own computer, or use a different domain (a number between 1 and
+101). Add one of these lines to `~/.bashrc`:
 
 ```bash
-ros2 launch simple_hri simple_hri.launch.py   # todo local y gratis, en español
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST  # only this computer
+export ROS_DOMAIN_ID=42                         # or a different number per person
 ```
 
-Los modelos locales se descargan la primera vez (varios GB, en `models/` del directorio
-desde el que se lanza), así que esa vez hace falta Internet. Otros *backends* (Ollama,
-Hugging Face, nube) en el README de `simple_hri`.
+To communicate with the real robot from another computer, both must have the same
+`ROS_DOMAIN_ID` and not use `LOCALHOST`.
 
-Hacen falta micrófono y altavoces. Si no funciona, comprueba los dispositivos de audio y
-las dependencias desde una terminal con el workspace cargado:
+## Human-robot interaction
+
+The interaction examples (`ch6_examples`) use
+[`simple_hri`](https://github.com/rodperex/simple_hri): listening and speaking (actions),
+extracting information and yes/no with language models (services). It is launched with:
+
+```bash
+ros2 launch simple_hri simple_hri.launch.py language:=en   # all local and free, in English
+```
+
+The local models are downloaded the first time (several GB, in `models/` of the directory
+it is launched from), so that time it needs Internet access. Other *backends* (Ollama,
+Hugging Face, cloud) in the `simple_hri` README.
+
+A microphone and speakers are needed. If it does not work, check the audio devices and
+the dependencies from a terminal with the workspace loaded:
 
 ```bash
 python3 -c "import sounddevice as sd; print(sd.query_devices())"
 python3 -c "import torch, whisper, transformers; print('OK, GPU:', torch.cuda.is_available())"
 ```
 
-## Actualizar el workspace
+## Updating the workspace
 
 ```bash
 cd ~/asr_ws/src
 git pull
-vcs import < thirdparty.repos   # paquetes de terceros nuevos
+vcs import < thirdparty.repos   # new third-party packages
 vcs pull thirdparty
 cd ~/asr_ws
 source /opt/ros/jazzy/setup.bash
@@ -188,5 +188,5 @@ python3 -m pip install -r src/requirements.txt
 python3 -m colcon build --symlink-install
 ```
 
-Si tras actualizar la compilación falla por restos antiguos, borra `build install log` y
-vuelve a compilar.
+If, after updating, the build fails because of old leftovers, delete `build install log` and
+compile again.

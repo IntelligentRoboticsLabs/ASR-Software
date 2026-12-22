@@ -34,17 +34,17 @@ std::string SayTextAction::formatText(const std::string & text)
 
 BT::NodeStatus SayTextAction::onStart()
 {
-  // Obtener el texto a decir del puerto de entrada
+  // Get the text to say from the input port
   std::string text;
   if (!getInput("text", text)) {
     RCLCPP_ERROR(node_->get_logger(), "SayTextAction: 'text' input port is required");
     return BT::NodeStatus::FAILURE;
   }
 
-  // Formatear el texto (expandir variables del blackboard y formatear listas)
+  // Format the text (expand blackboard variables and format lists)
   text = formatText(text);
 
-  // Esperar a que el servidor de la acción esté disponible
+  // Wait for the action server to be available
   if (!tts_client_->wait_for_action_server(std::chrono::seconds(1))) {
     RCLCPP_ERROR(node_->get_logger(), "TTS action (/tts_action) not available");
     return BT::NodeStatus::FAILURE;
@@ -52,7 +52,7 @@ BT::NodeStatus SayTextAction::onStart()
 
   RCLCPP_INFO(node_->get_logger(), "Saying: '%s'", text.c_str());
 
-  // Enviar el goal SIN BLOQUEAR: onRunning() consulta si ha terminado
+  // Send the goal WITHOUT BLOCKING: onRunning() checks whether it has finished
   Say::Goal goal;
   goal.text = text;
   call_ = std::make_unique<hri_client::ActionCall<Say>>(tts_client_, goal);
@@ -64,11 +64,11 @@ BT::NodeStatus SayTextAction::onRunning()
 {
   auto finished = call_->poll();
   if (!finished) {
-    return BT::NodeStatus::RUNNING;  // Todavía hablando
+    return BT::NodeStatus::RUNNING;  // Still speaking
   }
   call_.reset();
 
-  // El resultado llega cuando termina la reproducción: no hay que estimar la duración
+  // The result arrives when playback ends: no need to estimate the duration
   const auto & result = finished->result;
   if (finished->code == rclcpp_action::ResultCode::SUCCEEDED && result && result->success) {
     RCLCPP_INFO(node_->get_logger(), "TTS completed");
@@ -82,7 +82,7 @@ BT::NodeStatus SayTextAction::onRunning()
 
 void SayTextAction::onHalted()
 {
-  // Si el árbol interrumpe este nodo, el robot deja de hablar
+  // If the tree halts this node, the robot stops speaking
   RCLCPP_WARN(node_->get_logger(), "TTS action halted");
   if (call_) {
     call_->cancel();

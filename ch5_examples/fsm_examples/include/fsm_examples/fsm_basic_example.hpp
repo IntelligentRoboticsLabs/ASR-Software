@@ -1,6 +1,6 @@
 /**
  * @file fsm_basic_example.hpp
- * @brief Declaraciones para el ejemplo básico de FSM con switch-case
+ * @brief Declarations for the basic FSM example with switch-case
  */
 
 #ifndef FSM_EXAMPLES__FSM_BASIC_EXAMPLE_HPP_
@@ -15,11 +15,11 @@ namespace fsm_examples
 
 /**
  * @class BasicFSMRobot
- * @brief Robot con FSM básica usando patrón switch-case
+ * @brief Robot with a basic FSM using the switch-case pattern
  * 
- * Este ejemplo ilustra la implementación más simple de una FSM en ROS 2.
- * Ventajas: Directo, fácil de entender
- * Limitaciones: No implementa on_entry/on_exit, acciones pueden repetirse
+ * This example illustrates the simplest implementation of an FSM in ROS 2.
+ * Advantages: Direct, easy to understand
+ * Limitations: No on_entry/on_exit, actions may repeat
  */
 class BasicFSMRobot : public rclcpp::Node
 {
@@ -31,7 +31,7 @@ public:
 private:
   State current_state_;
   double min_distance_ = 10.0;
-  const double OBSTACLE_THRESHOLD = 0.5;  // 0.5 metros
+  const double OBSTACLE_THRESHOLD = 0.5;  // 0.5 meters
   bool start_button_pressed_ = false;
   rclcpp::Time stopped_time_;
 
@@ -51,7 +51,7 @@ public:
 
 /**
  * @class SimulatedInput
- * @brief Simula entrada de usuario para iniciar el robot
+ * @brief Simulates user input to start the robot
  */
 class SimulatedInput : public rclcpp::Node
 {

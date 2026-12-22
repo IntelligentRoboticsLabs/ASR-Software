@@ -24,8 +24,8 @@ std::string expandBlackboardVariables(
 {
   std::string formatted_text = text;
 
-  // Expandir manualmente las referencias del blackboard en el texto
-  // BehaviorTree.CPP no expande {variables} dentro de strings literales automáticamente
+  // Expand the blackboard references in the text manually
+  // BehaviorTree.CPP does not expand {variables} inside string literals automatically
   size_t pos = 0;
   while ((pos = formatted_text.find('{', pos)) != std::string::npos) {
     size_t end_pos = formatted_text.find('}', pos);
@@ -49,7 +49,7 @@ std::string formatSemicolonList(const std::string & text)
 {
   std::string formatted_text = text;
 
-  // Formatear listas separadas por punto y coma (ej: "agua;café;té" -> "agua, café y té")
+  // Format semicolon-separated lists (e.g., "water;coffee;tea" -> "water, coffee and tea")
   if (formatted_text.find(';') != std::string::npos) {
     std::vector<std::string> items;
     size_t start = 0;
@@ -66,7 +66,7 @@ std::string formatSemicolonList(const std::string & text)
       for (size_t i = 0; i < items.size(); ++i) {
         if (i > 0) {
           if (i == items.size() - 1) {
-            formatted_text += " y ";
+            formatted_text += " and ";
           } else {
             formatted_text += ", ";
           }
@@ -83,10 +83,10 @@ std::string formatText(
   const std::string & text,
   const BT::Blackboard::Ptr & blackboard)
 {
-  // Primero expandir variables del blackboard
+  // First, expand the blackboard variables
   std::string formatted = expandBlackboardVariables(text, blackboard);
   
-  // Luego formatear listas
+  // Then, format the lists
   formatted = formatSemicolonList(formatted);
   
   return formatted;

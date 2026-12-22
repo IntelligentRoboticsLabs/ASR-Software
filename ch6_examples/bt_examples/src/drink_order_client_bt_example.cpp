@@ -24,13 +24,13 @@ int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
   auto node = std::make_shared<rclcpp::Node>("drink_order_client_bt");
   
-  // Crear el cliente HRI usando el patrón de composición
-  // Uso de node.get(): Obtenemos el puntero raw del shared_ptr
-  // - Necesario porque HRIClient acepta rclcpp::Node* (puntero raw)
-  // - Seguro porque el nodo (node) vive durante toda la ejecución
+  // Create the HRI client using the composition pattern
+  // Use of node.get(): we get the raw pointer from the shared_ptr
+  // - Necessary because HRIClient takes an rclcpp::Node* (raw pointer)
+  // - Safe because the node (node) lives for the whole execution
   auto hri_client = std::make_shared<HRIClient>(node.get());
   
-  // Esperar a que los servicios estén disponibles
+  // Wait for the services to be available
   RCLCPP_INFO(node->get_logger(), "Waiting for HRI services...");
   if (!hri_client->wait_until_ready(std::chrono::seconds(10))) {
     RCLCPP_ERROR(node->get_logger(), "HRI services not available. Exiting.");
@@ -39,49 +39,49 @@ int main(int argc, char** argv) {
   }
   RCLCPP_INFO(node->get_logger(), "HRI services ready!");
   
-  // Factory para registrar nodos personalizados
+  // Factory for registering custom nodes
   BT::BehaviorTreeFactory factory;
   
-  // Registrar todos los nodos
+  // Register all the nodes
   register_bt_nodes(factory);
   
-  // Crear blackboard y poner recursos ANTES de crear el árbol
+  // Create the blackboard and set resources BEFORE creating the tree
   auto blackboard = BT::Blackboard::create();
   blackboard->set("node", node);
   blackboard->set("hri_client", hri_client);
   
-  // Obtener path al archivo XML
+  // Get the path to the XML file
   std::string package_share_dir = ament_index_cpp::get_package_share_directory("bt_examples");
   std::string tree_path = package_share_dir + "/config/drink_order_client_tree.xml";
   
-  // Cargar árbol desde XML con la blackboard que contiene los recursos
+  // Load the tree from XML using the blackboard containing the resources
   auto tree = factory.createTreeFromFile(tree_path, blackboard);
   
-  // Logger para depuración
+  // Logger for debugging
   BT::StdCoutLogger logger(tree);
   
   RCLCPP_INFO(node->get_logger(), "Drink order behavior tree (with HRIClient) started");
   RCLCPP_INFO(node->get_logger(), "The robot will ask what you want to drink, listen, and repeat it back");
   
-  // Executor del nodo (los futures de acciones y servicios se completan al hacer spin)
+  // Node executor (action and service futures complete when it spins)
   rclcpp::executors::SingleThreadedExecutor executor;
   executor.add_node(node);
 
-  // Bucle principal: tick del árbol a 10 Hz
+  // Main loop: tree tick at 10 Hz
   rclcpp::Rate rate(10);
   BT::NodeStatus status = BT::NodeStatus::IDLE;
   
   while (rclcpp::ok()) {
-    // Procesar TODOS los callbacks de ROS pendientes. spin_some() ejecuta un solo evento
-    // por cliente de acción en cada llamada: con el feedback de simple_hri a 10 Hz, la
-    // respuesta, el resultado o la cancelación de un goal llegarían con retraso
+    // Process ALL pending ROS callbacks. spin_some() runs only one event per action
+    // client in each call: with simple_hri's feedback at 10 Hz, the response, result, or
+    // cancellation of a goal would arrive late
     executor.spin_all(std::chrono::milliseconds(10));
     
-    // Evaluar árbol
+    // Evaluate the tree
     status = tree.tickOnce();
     
     if (status == BT::NodeStatus::RUNNING) {
-      // El árbol todavía está ejecutándose
+      // The tree is still running
       rate.sleep();
     } else if (status == BT::NodeStatus::SUCCESS) {
       RCLCPP_INFO(node->get_logger(), "Interaction completed successfully!");

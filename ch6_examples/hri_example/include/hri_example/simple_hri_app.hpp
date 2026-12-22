@@ -30,7 +30,7 @@ private:
   std::shared_ptr<HRIClient> hri_client_;
   rclcpp::TimerBase::SharedPtr timer_;
   
-  // Variables de control de la FSM
+  // FSM control variables
   enum class State {
     WAITING_FOR_SERVICES,
     GREETING,
@@ -44,19 +44,19 @@ private:
     DONE
   };
   
-  // Cambia de estado y lo registra en el log
+  // Changes state and logs it
   void go_to_state(State new_state);
 
   State current_state_ = State::WAITING_FOR_SERVICES;
   std::string user_name_, yes_no_;
   std::string listened_text_;
-  bool on_duty_ = false;  // true: la operación del estado actual ya está lanzada
+  bool on_duty_ = false;  // true: the current state's operation has been started
 
-  // Pregunta del saludo y reintentos si no se oye a la persona
-  std::string question_ = "Hola, ¿cómo te llamas?";
+  // Greeting question and retries if the person is not heard
+  std::string question_ = "Hello, what is your name?";
   int listen_attempts_ = 0;
   static constexpr int MAX_LISTEN_ATTEMPTS = 3;
-  // Segundos para que la persona EMPIECE a hablar (lo aplica el servidor de STT)
+  // Seconds for the person to START speaking (applied by the STT server)
   static constexpr double LISTEN_TIMEOUT = 8.0;
 };
 
