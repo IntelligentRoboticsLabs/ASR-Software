@@ -63,6 +63,17 @@ ros2 run nav2_example simple_navigation_app_wait
 
 In simulation, add `-p use_sim_time:=true`: the *timeout* counts robot time.
 
+With the TurtleBot 4, start its simulator with localization, Nav2 and a map, and undock the
+robot (see the main [README](../../README.md#turtlebot-4)). Then give a goal on that map,
+for example in the maze:
+
+```bash
+ros2 run nav2_example simple_navigation_app --ros-args -p use_sim_time:=true -p x:=-2.0 -p y:=0.0
+```
+
+The waypoints of `simple_navigation_app_wait` are written in its code for the map of the
+Kobuki's house, so they do not fit the TurtleBot 4's maps.
+
 ## Using NavigationClient in your own package
 
 `package.xml`:
