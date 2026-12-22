@@ -113,7 +113,7 @@ private:
   void cancel_goal(const GoalHandleNav::SharedPtr & goal_handle);
 
   // Nodo de ROS 2 que gestiona la comunicación
-  // NOTA: Puntero raw porque el cliente siempre es miembro del nodo (lifetime garantizado)
+  // NOTA: puntero raw; el nodo debe vivir más que el cliente
   rclcpp::Node * node_;
 
   rclcpp_action::Client<NavigateToPose>::SharedPtr nav_client_;
