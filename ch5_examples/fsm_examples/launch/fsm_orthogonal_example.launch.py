@@ -52,7 +52,6 @@ def generate_launch_description():
     battery_simulator_node = Node(
         package='fsm_examples',
         executable='battery_simulator',
-        name='battery_simulator',
         output='screen',
         remappings=[
             ('/battery_state', battery_topic),
@@ -67,7 +66,6 @@ def generate_launch_description():
     orthogonal_fsm_node = Node(
         package='fsm_examples',
         executable='fsm_orthogonal_example',
-        name='orthogonal_robot',
         output='screen',
         remappings=[
             ('/cmd_vel', cmd_vel_topic),

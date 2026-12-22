@@ -3,8 +3,8 @@
 <package format="3">
   <name>fsm_examples</name>
   <version>1.0.0</version>
-  <description>Progressive examples of finite state machines (FSMs) for ASR</description>
-  <maintainer email="roi@example.com">Roi</maintainer>
+  <description>Progressive examples of finite state machines (FSMs) in ROS 2 (switch-case, object-oriented, orthogonal regions) and a battery simulator</description>
+  <maintainer email="x@x.xx">Intelligent Robotics Lab</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

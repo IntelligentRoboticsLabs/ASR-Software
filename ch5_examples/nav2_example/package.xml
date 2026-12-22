@@ -4,7 +4,7 @@
   <name>nav2_example</name>
   <version>1.0.0</version>
   <description>Usage examples of the Nav2 NavigateToPose action client</description>
-  <maintainer email="user@todo.todo">ASR Course</maintainer>
+  <maintainer email="x@x.xx">Intelligent Robotics Lab</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

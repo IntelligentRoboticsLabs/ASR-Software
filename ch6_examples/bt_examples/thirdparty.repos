@@ -1,7 +1,0 @@
-# See thirdparty.repos at the root of the repository (README.md). BehaviorTree.CPP is
-# installed with rosdep (ros-jazzy-behaviortree-cpp).
-repositories:
-  simple_hri:
-    type: git
-    url: https://github.com/rodperex/simple_hri.git
-    version: main

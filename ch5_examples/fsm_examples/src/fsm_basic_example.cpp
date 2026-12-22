@@ -6,7 +6,8 @@
  * Advantages: Direct, easy to understand
  * Limitations: No on_entry/on_exit, actions may repeat
  * 
- * Based on Chapter 7 of the ASR book - Section "Basic pattern: switch-case"
+ * Based on the ASR book: Chapter 11 (Lab 4, Mission coordination with FSMs),
+ * section "Basic pattern: switch-case"
  */
 
 #include "fsm_examples/fsm_basic_example.hpp"
@@ -34,7 +35,7 @@ BasicFSMRobot::BasicFSMRobot() : Node("basic_fsm_robot"), current_state_(State::
       std::bind(&BasicFSMRobot::control_cycle, this));
     
     RCLCPP_INFO(this->get_logger(), "Basic FSM started in state IDLE");
-    RCLCPP_INFO(this->get_logger(), "Press Space to start...");
+    RCLCPP_INFO(this->get_logger(), "Waiting for the START button (simulated after 5 s)...");
   }
 
 void BasicFSMRobot::laser_callback(const sensor_msgs::msg::LaserScan::SharedPtr msg)

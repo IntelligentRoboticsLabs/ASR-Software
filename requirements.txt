@@ -1,5 +1,5 @@
 # Course Python dependencies, installed in the workspace's virtual environment
-# (see README.md):  python3 -m pip install -r src/requirements.txt
+# (see README.md):  python3 -m pip install -r src/ASR-Software/requirements.txt
 colcon-common-extensions
 # Human-robot interaction (simple_hri): speech, language models
 -r thirdparty/simple_hri/simple_hri/requirements.txt

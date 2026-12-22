@@ -33,7 +33,7 @@ namespace hri_client
 // speaking or when the audio has actually finished, and the goal can be canceled.
 //
 // Usage (in each control cycle, without blocking):
-//   send(goal)  -> sends the goal
+//   ActionCall(client, goal) -> the constructor sends the goal
 //   poll()      -> std::nullopt while the goal runs; its result when it ends
 //   cancel()    -> asks the server to cancel it (stops the recording or the audio)
 //   feedback()  -> latest feedback received (nullptr before the first one)

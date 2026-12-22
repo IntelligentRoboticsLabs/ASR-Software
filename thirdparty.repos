@@ -1,5 +1,5 @@
-# Third-party packages downloaded into src/thirdparty (see README.md):
-#   cd ~/asr_ws/src && vcs import < thirdparty.repos
+# Third-party packages downloaded into thirdparty/ (see README.md):
+#   cd ~/ros2_ws/src/ASR-Software && vcs import < thirdparty.repos
 # BehaviorTree.CPP and the other ROS 2 dependencies are installed with rosdep.
 repositories:
   thirdparty/simple_hri:

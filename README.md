@@ -17,8 +17,9 @@ the Kobuki robot (real or simulated).
 | `kobuki_robot` | Kobuki (real robot and simulator), its drivers and the Gazebo worlds |
 | `thirdparty` | Third-party packages downloaded with `vcs` (not in the repository) |
 
-The commands use `~/asr_ws` as the workspace directory; you can use another one by replacing
-that path. This repository is the workspace's `src` directory.
+The commands use `~/ros2_ws` as the workspace directory, as the book does; you can use another
+one by replacing that path. The repository is cloned in the workspace's `src` directory, as
+`src/ASR-Software`.
 
 ## Installation
 
@@ -42,20 +43,21 @@ rosdep update
 
 ### 2. Getting the code
 
-The repository goes in `~/asr_ws/src`. The third-party packages (`simple_hri`) are downloaded
-with `vcs` into `src/thirdparty`, which Git ignores:
+The repository goes in `~/ros2_ws/src/ASR-Software`. The third-party packages (`simple_hri`)
+are downloaded with `vcs` into its `thirdparty` directory, which Git ignores:
 
 ```bash
-mkdir -p ~/asr_ws
-git clone https://github.com/IntelligentRoboticsLabs/ASR-Software.git ~/asr_ws/src
-cd ~/asr_ws/src
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+git clone https://github.com/IntelligentRoboticsLabs/ASR-Software.git
+cd ASR-Software
 vcs import < thirdparty.repos
 ```
 
 ### 3. System dependencies
 
 ```bash
-cd ~/asr_ws
+cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 rosdep install --from-paths src --ignore-src -r -y \
   --skip-keys="gazebo gazebo_ros gazebo_plugins astra_camera aws_robomaker_bookstore_world aws_robomaker_racetrack_world aws_robomaker_small_warehouse_world"
@@ -80,24 +82,24 @@ YOLO (Ultralytics) are installed in a virtual environment, so they do not interf
 system's packages:
 
 ```bash
-cd ~/asr_ws
+cd ~/ros2_ws
 python3 -m venv --system-site-packages .venv
 touch .venv/COLCON_IGNORE
 source .venv/bin/activate
-python3 -m pip install -r src/requirements.txt
+python3 -m pip install -r src/ASR-Software/requirements.txt
 ```
 
 - `--system-site-packages` makes the Python packages of ROS 2 and those installed by `apt`
   visible (for example, the ones `rosdep` has just installed).
 - `COLCON_IGNORE` prevents `colcon` from looking for packages inside the environment.
-- `src/requirements.txt` gathers the dependencies of `simple_hri` and `yolo_ros`, and
+- `src/ASR-Software/requirements.txt` gathers the dependencies of `simple_hri` and `yolo_ros`, and
   `colcon`: it is installed inside the environment so that the compiled nodes use its Python
   and find their dependencies.
 
 ### 5. Compiling
 
 ```bash
-cd ~/asr_ws
+cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 source .venv/bin/activate
 python3 -m colcon build --symlink-install
@@ -113,8 +115,8 @@ In every new terminal, load ROS 2, the virtual environment and the workspace, in
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/asr_ws/.venv/bin/activate
-source ~/asr_ws/install/setup.bash
+source ~/ros2_ws/.venv/bin/activate
+source ~/ros2_ws/install/setup.bash
 ```
 
 To avoid repeating it, you can add those three lines to the end of `~/.bashrc`. Check that
@@ -132,7 +134,7 @@ Connecting the Kobuki and its laser over USB requires udev rules that give permi
 the devices (only once per computer):
 
 ```bash
-cd ~/asr_ws/src/kobuki_robot
+cd ~/ros2_ws/src/ASR-Software/kobuki_robot
 sudo cp kobuki_ros/60-kobuki.rules rplidar_ros/scripts/rplidar.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
@@ -177,14 +179,14 @@ python3 -c "import torch, whisper, transformers; print('OK, GPU:', torch.cuda.is
 ## Updating the workspace
 
 ```bash
-cd ~/asr_ws/src
+cd ~/ros2_ws/src/ASR-Software
 git pull
 vcs import < thirdparty.repos   # new third-party packages
 vcs pull thirdparty
-cd ~/asr_ws
+cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 source .venv/bin/activate
-python3 -m pip install -r src/requirements.txt
+python3 -m pip install -r src/ASR-Software/requirements.txt
 python3 -m colcon build --symlink-install
 ```
 

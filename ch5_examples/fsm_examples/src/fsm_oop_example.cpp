@@ -5,7 +5,9 @@
  * This example illustrates a more robust architecture where each state is a class
  * that correctly implements on_entry, on_do and on_exit.
  * 
- * Based on Chapter 7 of the ASR book - Section "Object-oriented pattern"
+ * Based on the ASR book: Chapter 5 (Finite state machines), section "Anatomy of a state
+ * in robotics", and Chapter 11 (Lab 4, Mission coordination with FSMs), section
+ * "Object-oriented pattern"
  */
 
 #include "fsm_examples/fsm_oop_example.hpp"

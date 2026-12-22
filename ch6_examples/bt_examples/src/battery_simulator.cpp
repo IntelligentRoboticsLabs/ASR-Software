@@ -55,13 +55,13 @@
       last_log_percentage = current_percentage_int;
     }
     if (battery_percentage_ <= 20.0 && battery_percentage_ > 19.5) {
-      RCLCPP_WARN(this->get_logger(), "⚠️  Battery LOW: %.1f%%", battery_percentage_);
+      RCLCPP_WARN(this->get_logger(), "Battery LOW: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 10.0 && battery_percentage_ > 9.5) {
-      RCLCPP_ERROR(this->get_logger(), "🔴 Battery CRITICAL: %.1f%%", battery_percentage_);
+      RCLCPP_ERROR(this->get_logger(), "Battery CRITICAL: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 0.01 && !depleted_logged_) {
-      RCLCPP_FATAL(this->get_logger(), "💀 Battery DEPLETED");
+      RCLCPP_FATAL(this->get_logger(), "Battery DEPLETED");
       depleted_logged_ = true;
     }
   }

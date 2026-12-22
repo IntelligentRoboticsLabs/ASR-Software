@@ -61,7 +61,8 @@ int main(int argc, char** argv) {
   BT::StdCoutLogger logger(tree);
   
   RCLCPP_INFO(node->get_logger(), "Drink order behavior tree (with HRIClient) started");
-  RCLCPP_INFO(node->get_logger(), "The robot will ask what you want to drink, listen, and repeat it back");
+  RCLCPP_INFO(
+    node->get_logger(), "The robot will ask what you want to drink, listen, and repeat it back");
   
   // Node executor (action and service futures complete when it spins)
   rclcpp::executors::SingleThreadedExecutor executor;

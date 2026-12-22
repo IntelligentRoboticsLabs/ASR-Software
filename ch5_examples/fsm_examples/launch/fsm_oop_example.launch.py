@@ -38,7 +38,6 @@ def generate_launch_description():
     oop_fsm_node = Node(
         package='fsm_examples',
         executable='fsm_oop_example',
-        name='oop_fsm_robot',
         output='screen',
         remappings=[
             ('/cmd_vel', cmd_vel_topic),

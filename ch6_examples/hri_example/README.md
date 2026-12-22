@@ -29,8 +29,7 @@ hri_example/
 │   ├── simple_hri_app.cpp        # Conversation FSM
 │   └── simple_hri_app_main.cpp   # main
 ├── CMakeLists.txt
-├── package.xml
-└── thirdparty.repos              # simple_hri
+└── package.xml
 ```
 
 `HRIClient` is in the `hri_client` package (see its README).
@@ -40,13 +39,13 @@ hri_example/
 - `hri_client`
 - `simple_hri` and `simple_hri_interfaces`
 
-The installation (rosdep, `vcs import < thirdparty.repos`, Python virtual environment with
+The installation (rosdep, `vcs import < thirdparty.repos` at the root of the repository, Python virtual environment with
 the `simple_hri` dependencies) is described in the [repository README](../../README.md).
 
 ## Building
 
 ```bash
-cd ~/asr_ws
+cd ~/ros2_ws
 python3 -m colcon build --symlink-install --packages-up-to hri_example simple_hri
 source install/setup.bash
 ```
