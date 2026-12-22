@@ -5,7 +5,9 @@
  * This example illustrates how to avoid the combinatorial explosion of states
  * through the orthogonal decomposition proposed by Harel (Statecharts).
  * 
- * Based on Chapter 7 of the ASR book - Section "The concurrency problem"
+ * Based on the ASR book: Chapter 5 (Finite state machines), section "The concurrency
+ * problem", and Chapter 11 (Lab 4, Mission coordination with FSMs), section "Orthogonal
+ * decomposition"
  */
 
 #include "fsm_examples/fsm_orthogonal_example.hpp"
@@ -223,7 +225,7 @@ BatteryLowState::BatteryLowState(OrthogonalRobot* r) : robot_(r) {}
 
 void BatteryLowState::on_entry()
 {
-  RCLCPP_WARN(robot_->get_logger(), "[BAT] ⚠️  Low battery - Reducing maximum speed to 0.15 m/s");
+  RCLCPP_WARN(robot_->get_logger(), "[BAT] Low battery - Reducing maximum speed to 0.15 m/s");
   robot_->set_top_speed(0.15);  // Reduce speed to save energy
 }
 
@@ -248,7 +250,7 @@ BatteryCriticalState::BatteryCriticalState(OrthogonalRobot* r) : robot_(r) {}
 
 void BatteryCriticalState::on_entry()
 {
-  RCLCPP_ERROR(robot_->get_logger(), "[BAT] 🔴 BATTERY CRITICAL - Max speed = 0 (system stopped)");
+  RCLCPP_ERROR(robot_->get_logger(), "[BAT] BATTERY CRITICAL - Stopping operations");
   robot_->set_top_speed(0.0);  // Set maximum speed to zero for safety
 }
 

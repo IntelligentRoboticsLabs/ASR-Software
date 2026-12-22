@@ -66,9 +66,8 @@ int main(int argc, char** argv) {
     
   }
   
-  if (status == BT::NodeStatus::SUCCESS) {
-    RCLCPP_INFO(node->get_logger(), "Mission completed successfully");
-  } else {
+  // The loop ends when the tree fails or with Ctrl+C
+  if (status == BT::NodeStatus::FAILURE) {
     RCLCPP_ERROR(node->get_logger(), "Mission failed");
   }
   

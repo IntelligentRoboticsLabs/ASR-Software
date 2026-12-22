@@ -42,7 +42,7 @@ mission will go through `TASK_C`.
 ## Building and running
 
 ```bash
-cd ~/asr_ws
+cd ~/ros2_ws
 colcon build --symlink-install --packages-select mission_task_example
 source install/setup.bash
 ros2 launch mission_task_example mission_task_example.launch.py

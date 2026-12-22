@@ -3,8 +3,8 @@
 <package format="3">
   <name>hri_example</name>
   <version>1.0.0</version>
-  <description>Usage examples of simple_hri service clients</description>
-  <maintainer email="user@todo.todo">ASR Course</maintainer>
+  <description>Human-robot interaction example: a state machine that uses simple_hri through hri_client</description>
+  <maintainer email="x@x.xx">Intelligent Robotics Lab</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

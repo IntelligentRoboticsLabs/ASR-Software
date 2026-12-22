@@ -4,7 +4,7 @@
   <name>hri_client</name>
   <version>1.0.0</version>
   <description>Reusable simple_hri client: listen and speak (actions), extract and yes/no (services)</description>
-  <maintainer email="user@todo.todo">ASR Course</maintainer>
+  <maintainer email="x@x.xx">Intelligent Robotics Lab</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

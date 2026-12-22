@@ -43,7 +43,7 @@ nav2_example/
 ## Building
 
 ```bash
-cd ~/asr_ws
+cd ~/ros2_ws
 python3 -m colcon build --symlink-install --packages-up-to nav2_example
 source install/setup.bash
 ```

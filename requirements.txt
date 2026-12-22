@@ -1,5 +1,5 @@
 # Course Python dependencies for ROS 2 Lyrical (lyrical branch), installed in the workspace's
-# virtual environment (see README.md):  python3 -m pip install -r src/requirements.txt
+# virtual environment (see README.md):  python3 -m pip install -r src/ASR-Software/requirements.txt
 #
 # They are those of simple_hri (thirdparty/simple_hri/simple_hri/requirements.txt) and yolo_ros
 # (ch3_examples/yolo_ros/requirements.txt) WITHOUT the numpy<2 constraint: Lyrical (Python 3.14)

@@ -4,7 +4,7 @@
   <name>bt_examples</name>
   <version>1.0.0</version>
   <description>Progressive Behavior Tree examples for ASR</description>
-  <maintainer email="rodrigo.perez@urjc.es">Roi</maintainer>
+  <maintainer email="x@x.xx">Intelligent Robotics Lab</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

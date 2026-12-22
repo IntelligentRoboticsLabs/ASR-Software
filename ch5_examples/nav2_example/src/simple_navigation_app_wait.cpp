@@ -31,7 +31,7 @@ SimpleNavigationAppWait::SimpleNavigationAppWait()
       RCLCPP_ERROR(get_logger(), "Nav2 not available after 10 seconds");
       return;
     }
-    RCLCPP_INFO(get_logger(), "✓ Nav2 available");
+    RCLCPP_INFO(get_logger(), "Nav2 available");
     
     // 3. Define the waypoint sequence
     // Pattern: list of poses the robot will visit in order
@@ -68,11 +68,11 @@ SimpleNavigationAppWait::SimpleNavigationAppWait()
       // Process the result
       if (success) {
         RCLCPP_INFO(get_logger(), 
-                    "✓ Waypoint %zu completed SUCCESSFULLY",
+                    "Waypoint %zu completed SUCCESSFULLY",
                     i + 1);
       } else {
         RCLCPP_ERROR(get_logger(), 
-                     "✗ Waypoint %zu FAILED (%s)",
+                     "Waypoint %zu FAILED (%s)",
                      i + 1, to_string(nav_client_->get_navigation_state()));
         RCLCPP_ERROR(get_logger(), "Aborting navigation sequence");
         return;  // Exit if any waypoint fails
@@ -81,6 +81,6 @@ SimpleNavigationAppWait::SimpleNavigationAppWait()
     
     // 5. Sequence completed successfully
     RCLCPP_INFO(get_logger(), 
-                "\n=== ✓ Sequence completed successfully: %zu/%zu waypoints ===",
+                "\n=== Sequence completed successfully: %zu/%zu waypoints ===",
                 waypoints.size(), waypoints.size());
 }

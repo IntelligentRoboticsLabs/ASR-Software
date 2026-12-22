@@ -102,13 +102,13 @@ private:
     
     // Warning when it reaches critical levels
     if (battery_percentage_ <= 20.0 && battery_percentage_ > 19.5) {
-      RCLCPP_WARN(this->get_logger(), "⚠️  Battery LOW: %.1f%%", battery_percentage_);
+      RCLCPP_WARN_ONCE(this->get_logger(), "Battery LOW: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 10.0 && battery_percentage_ > 9.5) {
-      RCLCPP_ERROR(this->get_logger(), "🔴 Battery CRITICAL: %.1f%%", battery_percentage_);
+      RCLCPP_ERROR_ONCE(this->get_logger(), "Battery CRITICAL: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 0.01) {
-      RCLCPP_FATAL(this->get_logger(), "💀 Battery DEPLETED - Robot stopped");
+      RCLCPP_FATAL_ONCE(this->get_logger(), "Battery DEPLETED - Robot stopped");
     }
   }
 

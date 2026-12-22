@@ -1,460 +1,212 @@
-# FSM Examples - Finite State Machine Examples for ASR
+# fsm_examples
 
-This package contains progressive examples of FSM (Finite State Machine) implementations in ROS 2, designed to complement **Chapter 7** of the ASR book and **Lab 4**.
+Three progressive examples of finite state machines (FSMs) in ROS 2, plus a battery simulator:
 
-> **📌 Important note**: The code of these examples is aligned with the code snippets that appear in the book (Chapter 7 and Lab 4). The patterns, comments and structure follow exactly those presented in the theory material, to make it easier to follow in class:
-> - **Example 1** (switch-case): Lab 4, section 4.2.1 (Basic pattern: switch-case)
-> - **Example 2** (OOP): Lab 4, section 4.2.2 (Object-oriented pattern)
-> - **Example 3** (orthogonal): Chapter 7, section 7.5 (Orthogonal decomposition)
+| Executable | Pattern |
+| --- | --- |
+| `fsm_basic_example` | Example 1: FSM with a `switch-case` |
+| `fsm_oop_example` | Example 2: object-oriented FSM, one class per state, with `on_entry`, `on_do` and `on_exit` |
+| `fsm_orthogonal_example` | Example 3: two orthogonal regions (navigation and battery) running in the same control cycle |
+| `battery_simulator` | Publishes a battery that drains over time, for Example 3 |
 
-## � Quick Start
+## Relation to the book
 
-```bash
-# Build
-cd ~/UNI/docencia/repos/ASR/asr_ws
-colcon build --packages-select fsm_examples
-source install/setup.bash
+- Chapter 5 (Finite state machines) presents the theory: the phases of a state (`on_entry`,
+  `on_do`, `on_exit`), the combinatorial explosion of states, and Harel's statecharts with
+  orthogonal regions.
+- Chapter 11 (Lab 4, Mission coordination with FSMs) shows the code of these examples in its
+  section "Implementing an FSM in C++ for ROS 2": "Basic pattern: switch-case" (Example 1),
+  "Object-oriented pattern" (Example 2) and "Orthogonal decomposition" (Example 3). The book's
+  listings are simplified versions of the code in this package.
 
-# Run with launch files (includes configurable remappings)
-ros2 launch fsm_examples fsm_oop_example.launch.py
+## Package structure
 
-# See the available arguments
-ros2 launch fsm_examples fsm_oop_example.launch.py --show-args
-```
-
-**📖 For more information about launch files and remappings**: See [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
-
----
-
-## �📚 Relation to the theory material
-
-Each example illustrates specific concepts from Chapter 7:
-
-- **Example 1**: Section "Basic pattern: switch-case"
-- **Example 2**: Section "Object-oriented pattern (recommended)"
-- **Example 3**: Sections "The concurrency problem" and "Statecharts"
-
-## 🎯 Teaching goal
-
-Show the **architectural evolution** from a simple FSM to a robust implementation with orthogonal decomposition, so that students understand:
-
-1. The difference between working code and maintainable code
-2. The importance of the lifecycle (on_entry/on_do/on_exit)
-3. How to avoid the combinatorial explosion of states
-
----
-
-## 📦 Package contents
-
-### Code structure
-
-The package follows C++ and ROS 2 best practices, separating headers from implementations:
-
-```
+```text
 fsm_examples/
-├── include/fsm_examples/     # Headers (.hpp)
+├── include/fsm_examples/
 │   ├── fsm_basic_example.hpp
 │   ├── fsm_oop_example.hpp
 │   └── fsm_orthogonal_example.hpp
-├── src/                      # Implementations (.cpp)
+├── src/
+│   ├── battery_simulator.cpp
 │   ├── fsm_basic_example.cpp
 │   ├── fsm_oop_example.cpp
 │   └── fsm_orthogonal_example.cpp
-├── launch/                   # Launch files (optional)
+├── launch/
+│   ├── fsm_basic_example.launch.py
+│   ├── fsm_oop_example.launch.py
+│   └── fsm_orthogonal_example.launch.py
 ├── CMakeLists.txt
-├── package.xml
-└── README.md
+└── package.xml
 ```
 
-This organization allows:
-- **Reuse**: The classes can be included in other packages
-- **Clarity**: Interface (`.hpp`) separate from implementation (`.cpp`)
-- **Modular builds**: Changes in the implementation do not require rebuilding dependents
+## Building
 
-### Example 1: `fsm_basic_example`
-**Pattern**: Simple switch-case
+The package is part of the course repository, cloned in `~/ros2_ws/src/ASR-Software` (see the
+repository's README). Use ROS 2 Jazzy (branch `main`) or ROS 2 Lyrical (branch `lyrical`):
 
-**Behavior**: Robot that moves forward and stops at obstacles
+```bash
+cd ~/ros2_ws
+source /opt/ros/jazzy/setup.bash   # or /opt/ros/lyrical/setup.bash
+source .venv/bin/activate
+python3 -m colcon build --symlink-install --packages-select fsm_examples
+source install/setup.bash
+```
 
-**States**:
-- `IDLE`: At rest, waiting for an order
-- `MOVING`: Moving forward
-- `OBSTACLE_DETECTED`: Transient, when an obstacle is detected
-- `STOPPED`: Stopped for safety
+## Common behavior
 
-**Advantages**:
-- ✅ Easy to understand
-- ✅ Direct implementation
+The three FSM examples control the same simple robot:
 
-**Limitations**:
-- ❌ Actions run repeatedly on every cycle
-- ❌ No separate on_entry/on_exit
-- ❌ Hard to scale
+- It subscribes to `/scan` (`sensor_msgs/msg/LaserScan`) and keeps the minimum of all the
+  ranges (10.0 m until a scan arrives).
+- It publishes velocity commands on `/cmd_vel` (`geometry_msgs/msg/Twist`).
+- The sensor callbacks only store data; the decisions are taken in `control_cycle()`, called by
+  a timer every 100 ms (10 Hz).
+- It starts in `IDLE`. There is no real start button: a second node in the same process
+  simulates pressing it 5 seconds after start-up (log `Simulating START button press...`).
+- An obstacle is anything closer than 0.5 m. The robot moves forward at 0.3 m/s, stops when it
+  detects an obstacle, and moves again when the obstacle is farther than 0.5 m and at least
+  2 seconds have passed since it stopped.
 
-**Run**:
+## Example 1: `fsm_basic_example`
+
+States (`enum class State`) and transitions, in `BasicFSMRobot::control_cycle()`:
+
+| State | Action (every cycle) | Transition |
+| --- | --- | --- |
+| `IDLE` | velocity 0 | start pressed → `MOVING` |
+| `MOVING` | 0.3 m/s forward | distance < 0.5 m → `OBSTACLE_DETECTED` |
+| `OBSTACLE_DETECTED` | velocity 0 | always (next cycle) → `STOPPED` |
+| `STOPPED` | velocity 0 | distance > 0.5 m and more than 2 s stopped → `MOVING` |
+
+The actions of a state are repeated in every cycle, and there is no `on_entry`/`on_exit`: for
+example, the time at which the robot stopped is stored in the `OBSTACLE_DETECTED` case.
+
+## Example 2: `fsm_oop_example`
+
+The same behavior with three states (`IDLE`, `MOVING`, `STOPPED`), each one a class derived from
+`State` with `on_entry()`, `on_do()`, `on_exit()` and `check_transitions()`. `StateMachine::step()`
+runs `on_do()` of the current state, then `check_transitions()`; if it returns a new state, it
+logs `Transition: A -> B`, runs `on_exit()` of the old state and `on_entry()` of the new one.
+
+| State | `on_entry` | `on_do` | `on_exit` | Transition |
+| --- | --- | --- | --- | --- |
+| `IDLE` | velocity 0 | nothing | log | start pressed → `MOVING` |
+| `MOVING` | log | 0.3 m/s forward | velocity 0 | distance < 0.5 m → `STOPPED` |
+| `STOPPED` | stores the entry time, velocity 0 | velocity 0 | log | distance > 0.5 m and more than 2 s since entry → `MOVING` |
+
+Each state logs when it is entered and exited (`[MOVING] Entering state - Starting movement`,
+`[MOVING] Exiting state - Starting to brake`...): compare these logs with those of Example 1.
+
+## Example 3: `fsm_orthogonal_example`
+
+Two independent FSMs (orthogonal regions), each a `GenericStateMachine<T>`:
+
+- Region `NAVIGATION` (`NavState`): `NAV:IDLE`, `NAV:MOVING`, `NAV:STOPPED`, with the same
+  transitions as Example 2.
+- Region `BATTERY` (`BatteryState`): `BAT:OK`, `BAT:LOW`, `BAT:CRITICAL`. It reads
+  `/battery_state` (`sensor_msgs/msg/BatteryState`; `percentage` from 0 to 1). Until a message
+  arrives, the battery is at 100%.
+
+| Battery state | Maximum speed | Transitions |
+| --- | --- | --- |
+| `BAT:OK` | 0.3 m/s | battery < 30% → `BAT:LOW` |
+| `BAT:LOW` | 0.15 m/s | battery > 30% → `BAT:OK`; battery < 10% → `BAT:CRITICAL` |
+| `BAT:CRITICAL` | 0 m/s | battery > 15% → `BAT:LOW` |
+
+The regions do not know each other's state. They coordinate through a shared variable,
+`top_speed_`: the battery region sets it, and `NAV:MOVING` publishes `top_speed_` as its forward
+velocity. In `control_cycle()`, `battery_fsm_->step()` runs before `nav_fsm_->step()`, so the
+limit is updated before the velocity is published. When the battery is critical, the navigation
+region stays in `NAV:MOVING` but publishes 0 m/s.
+
+Transitions are logged with the region name (`[BATTERY] Transition: BAT:OK -> BAT:LOW`), and
+every 3 seconds the node logs the combined state:
+
+```text
+Combined state: [NAV:MOVING] + [BAT:LOW] | Battery: 25.0% | Obstacle: 10.00m
+```
+
+Three navigation states and three battery states give 3 + 3 = 6 states, instead of the
+3 × 3 = 9 combined states of a flat FSM.
+
+## Battery simulator: `battery_simulator`
+
+- Publishes `/battery_state` (`sensor_msgs/msg/BatteryState`) at 10 Hz, starting at 100% and
+  draining linearly to 0%, where it stays. It does not recharge.
+- Parameter `drain_time` (double, seconds from 100% to 0%; default 60.0), read at start-up.
+- Logs the level every 10%, a warning around 20%, an error around 10%, and a fatal message in
+  every cycle once the battery is depleted. These messages are the simulator's own: the
+  thresholds of the battery FSM are those of the table above.
+
+With the default 60 s, the FSM goes to `BAT:LOW` about 42 s after start-up and to
+`BAT:CRITICAL` about 54 s after start-up.
+
+## Running the examples
+
+### With `ros2 run` (no simulator)
+
+The executables use the topics `/scan`, `/cmd_vel` and `/battery_state`, and the system clock:
+
 ```bash
 ros2 run fsm_examples fsm_basic_example
-```
-
----
-
-### Example 2: `fsm_oop_example`
-**Pattern**: Object-oriented with a full lifecycle
-
-**Behavior**: The same robot, but with a robust architecture
-
-**States**: The same as in Example 1, but implemented as classes
-
-**Advantages**:
-- ✅ on_entry runs ONCE when entering
-- ✅ on_exit runs ONCE when leaving (safe cleanup)
-- ✅ Each state encapsulates its logic
-- ✅ Easy to maintain and extend
-
-**Key architectural principle**:
-```cpp
-// Sensor callbacks: ONLY update memory (DO NOT make decisions)
-void laser_callback(...) {
-  min_distance_ = ...;  // Just store the data
-}
-
-// Control timer: decisions are made HERE
-void control_cycle() {
-  fsm_->step();  // The FSM decides using the updated memory
-}
-```
-
-**Run**:
-```bash
 ros2 run fsm_examples fsm_oop_example
 ```
 
----
+Example 3 needs the battery simulator in another terminal:
 
-### Example 3: `fsm_orthogonal_example`
-**Pattern**: Orthogonal decomposition (Harel's Statecharts)
-
-**Behavior**: Robot that navigates AND monitors its battery at the same time
-
-**Architecture**:
-- **Region 1 - NavigationFSM**: IDLE, MOVING, STOPPED
-- **Region 2 - BatteryFSM**: OK, LOW, CRITICAL
-
-**Problem it solves**:
-Without orthogonality (flat FSM):
-```
-3 navigation states × 3 battery states = 9 combined states
-Add lights (ON/OFF) → 18 states
-Add mode (MANUAL/AUTO) → 36 states 🤯
-```
-
-With orthogonality (Statecharts):
-```
-3 + 3 + 2 + 2 = 10 independent states
-Linear instead of exponential complexity ✅
-```
-
-**Key implementation**:
-```cpp
-void control_cycle() {
-  nav_fsm_->step();      // Region 1
-  battery_fsm_->step();  // Region 2
-}
-// Both FSMs active at the same time in every cycle
-```
-
-**Run with the battery simulator** (recommended):
 ```bash
-# Default drain (60 seconds)
-ros2 launch fsm_examples fsm_orthogonal_example.launch.py
-
-# Fast drain for demos (10 seconds)
-ros2 launch fsm_examples fsm_orthogonal_example.launch.py drain_time:=10.0
-
-# Very slow drain (300 seconds = 5 minutes)
-ros2 launch fsm_examples fsm_orthogonal_example.launch.py drain_time:=300.0
-```
-
-**Run manually** (without the launch file):
-```bash
-# Terminal 1: Battery simulator
+# Terminal 1
 ros2 run fsm_examples battery_simulator --ros-args -p drain_time:=30.0
-
-# Terminal 2: Orthogonal FSM
+# Terminal 2
 ros2 run fsm_examples fsm_orthogonal_example
 ```
 
----
+To test the obstacle transitions, publish laser scans by hand once the robot is in `MOVING`:
 
-### Utility: `battery_simulator`
-**Purpose**: Simulate battery drain for the FSM examples
-
-**Parameters**:
-- `drain_time` (double): Seconds to drain from 100% to 0% (default: 60.0)
-
-**Published topic**:
-- `/battery_state` (sensor_msgs/BatteryState): Battery state with gradual drain
-
-**Features**:
-- ✅ Publishes at 10 Hz
-- ✅ Logs every 10% change
-- ⚠️ Warning at 20% (LOW)
-- 🔴 Error at 10% (CRITICAL)
-- 💀 Fatal at 0% (DEPLETED)
-
-**Run standalone**:
 ```bash
-ros2 run fsm_examples battery_simulator --ros-args -p drain_time:=20.0
+ros2 topic pub --once /scan sensor_msgs/msg/LaserScan "{ranges: [0.3]}"   # obstacle: stops
+ros2 topic pub --once /scan sensor_msgs/msg/LaserScan "{ranges: [2.0]}"   # clear: moves after 2 s
 ```
 
-**Observe**: The robot is always in a navigation state AND a battery state at the same time. The battery can reach CRITICAL and force the robot to stop regardless of the navigation state.
+### With the launch files (Kobuki simulator)
 
----
+The launch files run each example with its topics as arguments. Their default values are those
+of the course's Kobuki simulator (`ros2 launch kobuki simulation.launch.py`):
 
-## 🛠️ Building
+| Argument | Default | Launch files |
+| --- | --- | --- |
+| `cmd_vel_topic` | `/cmd_vel` | all |
+| `scan_topic` | `/scan_raw` | all |
+| `use_sim_time` | `true` | all |
+| `battery_topic` | `/battery_state` | `fsm_orthogonal_example.launch.py` |
+| `drain_time` | `60.0` | `fsm_orthogonal_example.launch.py` |
 
-### Prerequisites
+`fsm_orthogonal_example.launch.py` also starts `battery_simulator`, publishing on
+`battery_topic` with the given `drain_time`.
+
 ```bash
-# Make sure ROS 2 is installed (Humble, Iron or Rolling)
-# and the workspace is set up
-```
-
-### Build the package
-```bash
-cd ~/UNI/docencia/repos/ASR/asr_ws
-colcon build --packages-select fsm_examples
-source install/setup.bash
-```
-
-### Check the build
-```bash
-ros2 pkg list | grep fsm_examples
-# Should show: fsm_examples
-```
-
----
-
-## 🚀 Use in class
-
-### Option 1: Run directly (Simple)
-```bash
-ros2 run fsm_examples fsm_basic_example
-ros2 run fsm_examples fsm_oop_example
-ros2 run fsm_examples fsm_orthogonal_example
-```
-
-`fsm_orthogonal_example` reads the battery from `/battery_state`: for it to change, also launch
-`ros2 run fsm_examples battery_simulator` (or use the launch file, which launches it).
-
-### Option 2: Use launch files with remappings (Recommended)
-
-The launch files include **configurable remappings** to adapt the examples to different robots:
-
-#### Launch a single example with custom remappings:
-```bash
-# Basic example with custom topics
-ros2 launch fsm_examples fsm_basic_example.launch.py \
-  cmd_vel_topic:=/robot/cmd_vel \
-  scan_topic:=/robot/scan
-
-# OOP example with TurtleBot3 in Gazebo
-ros2 launch fsm_examples fsm_oop_example.launch.py \
-  use_sim_time:=true
-
-# Orthogonal example with all the remappings
-ros2 launch fsm_examples fsm_orthogonal_example.launch.py \
-  cmd_vel_topic:=/mobile_base/commands/velocity \
-  scan_topic:=/base_scan \
-  battery_topic:=/sensors/battery \
-  use_sim_time:=true
-```
-
-#### Launch with the unified launcher:
-```bash
-# Launches the OOP example by default
-ros2 launch fsm_examples demo.launch.py
-
-# Select a specific example
-ros2 launch fsm_examples demo.launch.py example:=basic
-ros2 launch fsm_examples demo.launch.py example:=orthogonal
-
-# With remappings for a specific robot
-ros2 launch fsm_examples demo.launch.py \
-  example:=oop \
-  cmd_vel_topic:=/tb3/cmd_vel \
-  scan_topic:=/tb3/scan
-```
-
-### Using remappings: why do they matter?
-
-Remappings let you **adapt the code to different robots without modifying it**. Each robot may have different topic names:
-
-| Robot | cmd_vel | scan | Use |
-|-------|---------|------|-----|
-| **TurtleBot3** | `/cmd_vel` | `/scan` | Gazebo simulation |
-| **Kobuki** | `/mobile_base/commands/velocity` | `/base_scan` | Real robot |
-| **Custom** | `/robot/cmd_vel` | `/robot/lidar` | Your robot |
-
-**Teaching advantage**: Students see how ROS 2 abstracts the hardware/software communication.
-
-**Practical example**:
-```bash
-# Same FSM code, different robots
-ros2 launch fsm_examples fsm_oop_example.launch.py  # TurtleBot3 by default
-
-ros2 launch fsm_examples fsm_oop_example.launch.py \
-  cmd_vel_topic:=/mobile_base/commands/velocity \
-  scan_topic:=/base_scan  # Kobuki
-
-ros2 launch fsm_examples fsm_oop_example.launch.py \
-  cmd_vel_topic:=/robot1/cmd_vel \
-  scan_topic:=/robot1/scan  # Multi-robot
-```
-
-### Recommended presentation order
-
-1. **Example 1**: Show the basic implementation and its limitations
-   - Run it and observe how the actions repeat
-   - Discuss: "What if we want to start a timer when entering?"
-
-2. **Example 2**: Show the robust architecture
-   - Compare logs: on_entry runs ONCE
-   - Highlight the cleanup in on_exit (critical for safety)
-
-3. **Example 3**: Show orthogonal decomposition
-   - Compute with the students: 3×3 vs 3+3
-   - Hypothetically add more dimensions (lights, modes...)
-   - Observe how a CRITICAL battery stops the robot
-
-### Interactive demonstrations
-
-**Sensor simulation**:
-```bash
-# Terminal 1: Run the example with the launcher (includes remappings)
+# Terminal 1
+ros2 launch kobuki simulation.launch.py
+# Terminal 2 (one of them)
+ros2 launch fsm_examples fsm_basic_example.launch.py
 ros2 launch fsm_examples fsm_oop_example.launch.py
-
-# Terminal 2: Publish simulated laser data
-ros2 topic pub /scan sensor_msgs/msg/LaserScan "{ranges: [0.3]}" --once
-# Should cause a transition to STOPPED
-
-ros2 topic pub /scan sensor_msgs/msg/LaserScan "{ranges: [2.0]}" --once
-# After 2 seconds, goes back to MOVING
+ros2 launch fsm_examples fsm_orthogonal_example.launch.py drain_time:=120.0
 ```
 
-**State visualization** (Example 3):
+To list the arguments of a launch file:
+
 ```bash
-# The logs show the combined state every 3 seconds:
-# Combined state: [NAV:MOVING] + [BAT:LOW] | Battery: 25.0% | Obstacle: 1.50m
+ros2 launch fsm_examples fsm_orthogonal_example.launch.py --show-args
 ```
 
----
+Without a simulator, nothing publishes `/clock`: launch with `use_sim_time:=false`, or the node's
+time does not advance and the robot never leaves `STOPPED`. For example, to use the hand-written
+scans of the previous section:
 
-## 🎓 Questions for discussion in class
-
-1. **Example 1 vs 2**: Why is it important that on_entry runs only once?
-   - Answer: Starting timers, opening resources, setting parameters
-
-2. **Example 2**: What would happen if we did not run on_exit before changing states?
-   - Answer: Motors could be left running, resources not released, inconsistent state
-
-3. **Example 3**: If we add a lights system (ON/OFF), how many states do we have?
-   - Without orthogonality: 9 × 2 = 18
-   - With orthogonality: 6 + 2 = 8
-
-4. **Architecture**: Why do sensor callbacks only update variables?
-   - Answer: Separation of concerns, node reactivity, centralized decisions
-
----
-
-## 📖 Relation to Lab 4
-
-These examples are **preparation** for Lab 4 (Navigation with Nav2 and patrolling with an FSM), where:
-
-- The patrolling FSM will be similar to **Example 2** (OOP pattern)
-- Nav2 will act as a **capability** (not as a state)
-- Patrolling is the **task** (orchestrated by the FSM)
-
-**Key difference with the lab**:
-- Here: States execute simple actions (publish velocity)
-- Lab 4: States invoke external capabilities (send a goal to Nav2)
-
----
-
-## 🐛 Troubleshooting
-
-### Error: `No executable found`
 ```bash
-# Rebuild and source
-cd ~/UNI/docencia/repos/ASR/asr_ws
-colcon build --packages-select fsm_examples
-source install/setup.bash
+ros2 launch fsm_examples fsm_oop_example.launch.py scan_topic:=/scan use_sim_time:=false
 ```
 
-### Warning: `[WARN] No laser data received`
-This is normal if no simulator is running. The examples work without real sensors:
-- Examples 1 and 2: Simulate obstacle detection with a fixed value
-- Example 3: Simulates the battery with a gradual discharge
-
-### To use with a real simulator:
-```bash
-# Terminal 1: Simulator (example with Gazebo)
-ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
-
-# Terminal 2: Example
-ros2 run fsm_examples fsm_oop_example
-```
-
----
-
-## 📝 Suggested modifications for exercises
-
-### Exercise 1: Add a new state
-Modify `fsm_oop_example.cpp` to add a `REVERSING` state that backs up from an obstacle before stopping.
-
-### Exercise 2: Implement a hierarchy
-Create an `OPERATIONAL` superstate that contains `MOVING` and `STOPPED`, with a global transition to `IDLE` when a stop button is pressed.
-
-### Exercise 3: Add a third orthogonal region
-In `fsm_orthogonal_example.cpp`, add a `LightsFSM` with `ON`/`OFF` states that blink when the battery is LOW.
-
----
-
-## 📚 References and Additional Documentation
-
-### Package documentation
-- **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - Quick reference for launch files and remappings 🚀
-- **[GUIA_PROFESOR.md](GUIA_PROFESOR.md)** - Teaching guide with class timing
-- **[EJEMPLOS_USO.md](EJEMPLOS_USO.md)** - Detailed use cases with Gazebo and multiple robots
-- **[ALINEACION_LIBRO.md](ALINEACION_LIBRO.md)** - Exact correspondence with the book chapters
-- **[ARQUITECTURA_CODIGO.md](ARQUITECTURA_CODIGO.md)** - Explanation of the headers/implementation split
-
-### Theory material
-- **ASR book**: Chapter 7 - Behavior generation I: finite state machines
-- **Lab 4**: Navigation with Nav2 and patrolling with an FSM
-- **Harel, D. (1987)**: "Statecharts: A visual formalism for complex systems"
-
----
-
-## 👨‍🏫 For the instructor
-
-### Complementary material
-
-These examples can be complemented with:
-
-1. **State diagrams**: Draw the FSM on the board while running the code
-2. **Side-by-side comparison**: Show the logs of Example 1 vs 2 side by side
-3. **Complexity calculation**: Have the students compute the combined states
-
-### Recommended timing
-
-- Example 1: 10-15 minutes (introduction)
-- Example 2: 20-25 minutes (key concept)
-- Example 3: 15-20 minutes (advanced)
-
-**Total**: ~50 minutes of hands-on session
-
----
-
-## 📧 Contact
-
-For questions about these examples, contact the ASR teaching team.
+For another robot, give its topics as arguments, for example
+`cmd_vel_topic:=/my_robot/cmd_vel scan_topic:=/my_robot/scan`.
