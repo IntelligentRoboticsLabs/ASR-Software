@@ -61,11 +61,10 @@ const char * to_string(OperationState state);
 //   cancel_*()      la termina con el estado CANCELED
 //
 // DECISIÓN DE DISEÑO - Composición con puntero raw:
-// - Usa puntero raw (rclcpp::Node*) en lugar de shared_ptr por las siguientes razones:
-//   1. El cliente siempre será un miembro de un nodo (nunca vive más que el nodo)
-//   2. Permite pasar 'this' directamente en el constructor del nodo padre
-//   3. Evita problemas con shared_from_this() que no puede llamarse en constructores
-//   4. No hay riesgo de dangling pointer porque el ciclo de vida está garantizado
+// - Guarda un puntero raw a su nodo (rclcpp::Node*), que debe vivir más que el cliente
+//   (por ejemplo, porque el cliente es miembro del nodo).
+// - Así el nodo puede pasar 'this' desde su constructor, donde no puede usarse
+//   shared_from_this().
 //
 // Se asume que el nodo se ejecuta con un executor de un hilo (rclcpp::spin o spin_some):
 // los callbacks y el ciclo de control nunca se ejecutan a la vez.

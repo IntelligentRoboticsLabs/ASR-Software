@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include <cmath>
 #include <memory>
 
 #include "camera/DetectionTo3DfromPCNode.hpp"
@@ -68,17 +69,27 @@ DetectionTo3DfromPCNode::callback_sync(
       detection_3d_msg.header = detection_msg->header;
       detection_3d_msg.results = detection.results;
 
-      pcl::PointXYZ & center = pc->at(
-        detection.bbox.center.position.x,
-        detection.bbox.center.position.y);
+      // Pixel of the detection centre; skip it if it falls outside the (organized) cloud
+      const int u = static_cast<int>(detection.bbox.center.position.x);
+      const int v = static_cast<int>(detection.bbox.center.position.y);
+      if (!pc->isOrganized() || u < 0 || v < 0 ||
+        u >= static_cast<int>(pc->width) || v >= static_cast<int>(pc->height))
+      {
+        continue;
+      }
+
+      pcl::PointXYZ & center = pc->at(u, v);
+
+      // No valid point: NaN/Inf in any coordinate
+      if (!std::isfinite(center.x) || !std::isfinite(center.y) || !std::isfinite(center.z)) {
+        continue;
+      }
 
       detection_3d_msg.bbox.center.position.x = center.x;
       detection_3d_msg.bbox.center.position.y = center.y;
       detection_3d_msg.bbox.center.position.z = center.z;
 
-      if (!std::isnan(center.x) && !std::isinf(center.x)) {
-        detections_3d_msg.detections.push_back(detection_3d_msg);
-      }
+      detections_3d_msg.detections.push_back(detection_3d_msg);
     }
 
     if (!detections_3d_msg.detections.empty()) {
