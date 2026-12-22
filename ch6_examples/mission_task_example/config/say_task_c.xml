@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<root BTCPP_format="4" main_tree_to_execute="SayTaskC">
+  <!-- Task C with simple_hri: the robot says which task is running -->
+  <BehaviorTree ID="SayTaskC">
+    <Say text="Task C, recovery"/>
+  </BehaviorTree>
+</root>

@@ -14,6 +14,7 @@ find_package(std_msgs REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(behaviortree_cpp REQUIRED)
 find_package(ament_index_cpp REQUIRED)
+find_package(hri_client REQUIRED)
 
 set(dependencies
   rclcpp
@@ -23,6 +24,7 @@ set(dependencies
   rclcpp_components
   behaviortree_cpp
   ament_index_cpp
+  hri_client
 )
 
 # Targets de CMake de las dependencias (ament_target_dependencies no existe desde Lyrical)
@@ -34,6 +36,7 @@ set(dependency_targets
   rclcpp_components::component
   behaviortree_cpp::behaviortree_cpp
   ament_index_cpp::ament_index_cpp
+  hri_client::hri_client
 )
 
 include_directories(include)
@@ -61,6 +64,7 @@ target_link_libraries(mission_executor task_lifecycle_node)
 # Mission FSM executable
 add_executable(mission_fsm_example
   src/mission_fsm_example.cpp
+  src/bt_nodes/say_action.cpp
 )
 target_link_libraries(mission_fsm_example ${dependency_targets})
 target_link_libraries(mission_fsm_example mission_executor task_lifecycle_node bt_task_node)

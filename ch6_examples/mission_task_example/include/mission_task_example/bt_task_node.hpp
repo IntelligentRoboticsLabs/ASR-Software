@@ -28,6 +28,12 @@ namespace mission_task_example
  * 
  * This lifecycle node loads and executes a Behavior Tree from an XML file.
  * The XML file path is specified via the "bt_xml_file" ROS parameter.
+ *
+ * The leaves of Chapter 6 (and NavigationClient, HRIClient) take a regular
+ * rclcpp::Node from the blackboard key "node", and a lifecycle node is not one.
+ * So, as Nav2's BT Navigator does, the task creates its own auxiliary node
+ * (<task name>_bt) in on_configure, puts it in the blackboard as "node",
+ * spins it before each tick, and destroys it in on_cleanup.
  */
 class BTTaskNode : public TaskLifecycleNode
 {
@@ -35,6 +41,16 @@ public:
   explicit BTTaskNode(
     const std::string & node_name,
     const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
+
+  // Factory where custom BT nodes are registered (before the task is configured),
+  // for example: register_bt_nodes(task_node->get_factory());
+  BT::BehaviorTreeFactory & get_factory() {return factory_;}
+
+  rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
+  on_configure(const rclcpp_lifecycle::State & previous_state) override;
+
+  rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn
+  on_cleanup(const rclcpp_lifecycle::State & previous_state) override;
 
 protected:
   bool do_task_work() override;
@@ -45,6 +61,11 @@ private:
   std::unique_ptr<BT::Tree> tree_;
   std::string bt_xml_file_;
   BT::NodeStatus last_bt_status_;
+
+  // Auxiliary node for the BT leaves, with its own executor (from configure to cleanup)
+  rclcpp::Node::SharedPtr bt_node_;
+  rclcpp::executors::SingleThreadedExecutor::SharedPtr bt_executor_;
+  BT::Blackboard::Ptr blackboard_;
 };
 
 }  // namespace mission_task_example
