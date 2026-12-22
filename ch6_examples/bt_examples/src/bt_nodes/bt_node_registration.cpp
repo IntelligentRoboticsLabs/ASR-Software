@@ -5,7 +5,6 @@
 #include "bt_examples/bt_nodes/spin_action.hpp"
 #include "bt_examples/bt_nodes/move_forward_action.hpp"
 #include "bt_examples/bt_nodes/return_to_charger_action.hpp"
-#include "bt_examples/bt_nodes/abort_mission_action.hpp"
 #include "bt_examples/bt_nodes/say_text_action.hpp"
 #include "bt_examples/bt_nodes/listen_text_action.hpp"
 #include "bt_examples/bt_nodes/extract_info_action.hpp"
@@ -22,18 +21,10 @@ void register_bt_nodes(BT::BehaviorTreeFactory& factory) {
   factory.registerNodeType<SpinAction>("Spin");
   factory.registerNodeType<MoveForwardAction>("MoveForward");
   factory.registerNodeType<ReturnToChargerAction>("ReturnToCharger");
-  factory.registerNodeType<AbortMissionAction>("AbortMission");
   factory.registerNodeType<SayTextAction>("SayText");
   factory.registerNodeType<ListenTextAction>("ListenText");
   factory.registerNodeType<ExtractInfoAction>("ExtractInfo");
   factory.registerNodeType<SayTextClientAction>("SayTextClient");
   factory.registerNodeType<ListenTextClientAction>("ListenTextClient");
   factory.registerNodeType<ExtractInfoClientAction>("ExtractInfoClient");
-
-  // Register the RetryNode decorator (Timeout is already built in)
-  factory.registerBuilder<BT::RetryNode>(
-    "RetryNode",
-    [&](const std::string& name, const BT::NodeConfiguration& config) {
-      return std::make_unique<BT::RetryNode>(name, config);
-    });
 }

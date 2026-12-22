@@ -27,13 +27,10 @@ find_package(navigation_client REQUIRED)
 add_library(bt_nodes SHARED
   src/bt_nodes/is_obstacle_near_condition.cpp
   src/bt_nodes/is_battery_low_condition.cpp
-  src/bt_nodes/has_goal_condition.cpp
   src/bt_nodes/backup_action.cpp
   src/bt_nodes/spin_action.cpp
   src/bt_nodes/move_forward_action.cpp
-  src/bt_nodes/move_towards_goal_action.cpp
   src/bt_nodes/return_to_charger_action.cpp
-  src/bt_nodes/abort_mission_action.cpp
   src/bt_nodes/say_text_action.cpp
   src/bt_nodes/listen_text_action.cpp
   src/bt_nodes/extract_info_action.cpp

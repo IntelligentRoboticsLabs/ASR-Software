@@ -15,6 +15,7 @@
 #ifndef MISSION_TASK_EXAMPLE__TASK_LIFECYCLE_NODE_HPP_
 #define MISSION_TASK_EXAMPLE__TASK_LIFECYCLE_NODE_HPP_
 
+#include <atomic>
 #include <string>
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -67,8 +68,10 @@ protected:
   void set_task_complete(bool success);
 
   rclcpp::TimerBase::SharedPtr timer_;
-  bool task_complete_;
-  bool task_success_;
+  // Atomic: the task's timer writes them and the mission reads them, in different
+  // threads of the MultiThreadedExecutor
+  std::atomic<bool> task_complete_;
+  std::atomic<bool> task_success_;
   int work_counter_;
 };
 
