@@ -100,11 +100,11 @@ private:
       last_log_percentage = current_percentage_int;
     }
     
-    // Warning when it reaches critical levels
-    if (battery_percentage_ <= 20.0 && battery_percentage_ > 19.5) {
+    // Warnings when it reaches each level (once)
+    if (battery_percentage_ <= 20.0) {
       RCLCPP_WARN_ONCE(this->get_logger(), "Battery LOW: %.1f%%", battery_percentage_);
     }
-    if (battery_percentage_ <= 10.0 && battery_percentage_ > 9.5) {
+    if (battery_percentage_ <= 10.0) {
       RCLCPP_ERROR_ONCE(this->get_logger(), "Battery CRITICAL: %.1f%%", battery_percentage_);
     }
     if (battery_percentage_ <= 0.01) {
