@@ -15,9 +15,9 @@ humano-robot y misiones, con el robot Kobuki (real o simulado).
 | --- | --- |
 | `ch2_examples` | Programación de nodos |
 | `ch3_examples` | Sensores (cámara, láser), TF y detección de objetos con YOLO (`yolo_ros`) |
+| `ch4_examples` | Misiones y tareas con nodos de ciclo de vida (`mission_task_example`) |
 | `ch5_examples` | Máquinas de estados y navegación (`navigation_client`, `nav2_example`) |
 | `ch6_examples` | Behavior trees e interacción humano-robot (`hri_client`, `hri_example`, `bt_examples`) |
-| `ch7_examples` | Misiones y tareas |
 | `kobuki_robot` | Kobuki (robot real y simulador), sus drivers y los mundos de Gazebo |
 | `thirdparty` | Paquetes de terceros que se descargan con `vcs` (no están en el repositorio) |
 
